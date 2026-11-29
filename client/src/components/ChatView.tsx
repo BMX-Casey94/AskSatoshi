@@ -3,6 +3,7 @@
  * column, and the composer docked at the bottom with the sleep banner beneath it.
  */
 
+import { useEffect, useState } from 'react';
 import type { AttachedImage, Depth, Message } from '../types';
 import { AiNotice } from './AiNotice';
 import { Composer } from './Composer';
@@ -43,12 +44,26 @@ interface Props {
   onDismissStorageNotice: () => void;
   onRate: (id: string, rating: 'up' | 'down') => void;
   onAsk: (question: string) => void;
+  onGoDeeper: (question: string) => void;
   depth: Depth;
   onDepthChange: (depth: Depth) => void;
   corpusUpdated?: string;
 }
 
 export function ChatView(props: Props) {
+  const [dockHidden, setDockHidden] = useState(false);
+  const [composerFocused, setComposerFocused] = useState(false);
+
+  // Keep the dock visible whenever the user is typing, sending, has an image attached, or focused.
+  const effectiveDockHidden =
+    dockHidden && !props.sending && !composerFocused && props.composerValue.length === 0 && !props.image;
+
+  useEffect(() => {
+    if (props.sending || props.composerValue.length > 0 || props.image) {
+      setDockHidden(false);
+    }
+  }, [props.sending, props.composerValue, props.image]);
+
   return (
     <div className="chat">
       <header className="chat-header">
@@ -90,9 +105,11 @@ export function ChatView(props: Props) {
         sending={props.sending}
         onRate={props.onRate}
         onAsk={props.onAsk}
+        onGoDeeper={props.onGoDeeper}
+        onDockHiddenChange={setDockHidden}
         userImageUrls={props.userImageUrls}
       />
-      <div className="chat-dock">
+      <div className={effectiveDockHidden ? 'chat-dock chat-dock--hidden' : 'chat-dock'}>
         {props.showStorageNotice && (
           <div className="storage-note" role="note">
             <span>
@@ -124,7 +141,7 @@ export function ChatView(props: Props) {
           imagePending={props.imagePending}
           onAttach={props.onAttach}
           onRemoveImage={props.onRemoveImage}
-          onFocusChange={() => undefined}
+          onFocusChange={setComposerFocused}
           depth={props.depth}
           onDepthChange={props.onDepthChange}
         />

@@ -42,7 +42,7 @@ export interface Message {
 export type GroundingMode = 'mcp' | 'corpus' | 'reference' | 'none';
 
 /** Answer depth the user can choose; sent with each chat request. */
-export type Depth = 'default' | 'beginner' | 'developer' | 'historian';
+export type Depth = 'default' | 'beginner' | 'developer' | 'historian' | 'indepth';
 
 export interface Thread {
   id: string;

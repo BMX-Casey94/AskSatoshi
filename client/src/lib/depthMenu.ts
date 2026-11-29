@@ -19,6 +19,7 @@ export const DEPTH_MENU_WIDTH = 288;
  */
 export const DEPTH_OPTIONS = [
   { value: 'default', label: 'Standard', description: 'A direct answer from the sources.' },
+  { value: 'indepth', label: 'In-Depth', description: 'Thorough, long-form, maximum sources.' },
   { value: 'beginner', label: 'Beginner', description: 'Plain language, jargon unpacked.' },
   { value: 'developer', label: 'Developer', description: 'Notes for building on Bitcoin SV.' },
   { value: 'historian', label: 'Historian', description: 'The dated writings, as written.' },

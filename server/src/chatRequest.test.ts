@@ -58,8 +58,8 @@ describe('chatBodySchema', () => {
     expect(chatBodySchema.safeParse({ messages: [{ role: 'user', content: 42 }] }).success).toBe(false);
   });
 
-  it('accepts beginner, developer and historian depth, and treats absence as the default', () => {
-    for (const depth of ['beginner', 'developer', 'historian'] as const) {
+  it('accepts beginner, developer, historian and indepth depth, and treats absence as the default', () => {
+    for (const depth of ['beginner', 'developer', 'historian', 'indepth'] as const) {
       expect(chatBodySchema.safeParse({ messages: [user('What is SPV?')], depth }).success).toBe(true);
     }
     const omitted = chatBodySchema.safeParse({ messages: [user('What is SPV?')] });

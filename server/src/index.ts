@@ -514,8 +514,15 @@ app.post('/api/chat', chatGuards, async (req: express.Request, res: express.Resp
 
     // LLM router decided no new retrieval is needed (e.g. "summarise that in 3 bullets",
     // "you're repeating yourself"). Answer directly from chat history without re-injecting
-    // the same evidence pack.
-    if (!image && hasKeys && understanding?.needsRetrieval === false && priorMessages.length > 0) {
+    // the same evidence pack. Never skip retrieval for in-depth requests — they must always
+    // check the record for maximum context.
+    if (
+      !image &&
+      hasKeys &&
+      depth !== 'indepth' &&
+      understanding?.needsRetrieval === false &&
+      priorMessages.length > 0
+    ) {
       const picked = buildHistory();
       const result = await runChain(
         {

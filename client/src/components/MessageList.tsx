@@ -38,6 +38,10 @@ interface Props {
   onRate?: (id: string, rating: 'up' | 'down') => void;
   /** Ask a follow-up question as a new turn. */
   onAsk?: (question: string) => void;
+  /** Request an in-depth, long-form expansion of a previous question. */
+  onGoDeeper?: (question: string) => void;
+  /** Notify parent when scrolling up should hide the bottom composer dock. */
+  onDockHiddenChange?: (hidden: boolean) => void;
   /** In-memory previews for user messages sent with an image this session. */
   userImageUrls?: Readonly<Record<string, string>>;
 }
@@ -187,6 +191,8 @@ export function MessageList({
   sending,
   onRate,
   onAsk,
+  onGoDeeper,
+  onDockHiddenChange,
   userImageUrls,
 }: Props) {
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -194,6 +200,8 @@ export function MessageList({
   const spacerRef = useRef<HTMLDivElement>(null);
   const followRef = useRef(false);
   const anchoredForRef = useRef<string | null>(null);
+  const lastScrollTopRef = useRef(0);
+  const dockHiddenRef = useRef(false);
   const prevRef = useRef<ScrollSnapshot>({ ids: [], ready: false, assistantChars: 0 });
   const [atBottom, setAtBottom] = useState(true);
   const [newAnswerBelow, setNewAnswerBelow] = useState(false);
@@ -267,9 +275,27 @@ export function MessageList({
   const handleScroll = () => {
     const el = scrollRef.current;
     if (!el) return;
-    const near = distanceFromBottom(el) < NEAR_BOTTOM;
+    const dist = distanceFromBottom(el);
+    const near = dist < NEAR_BOTTOM;
     setAtBottom(near);
     if (near) setNewAnswerBelow(false);
+
+    const top = el.scrollTop;
+    const delta = top - lastScrollTopRef.current;
+    lastScrollTopRef.current = top;
+
+    if (onDockHiddenChange) {
+      let nextHidden = dockHiddenRef.current;
+      if (dist <= 100 || delta > 12) {
+        nextHidden = false;
+      } else if (delta < -20 && dist > 140) {
+        nextHidden = true;
+      }
+      if (nextHidden !== dockHiddenRef.current) {
+        dockHiddenRef.current = nextHidden;
+        onDockHiddenChange(nextHidden);
+      }
+    }
   };
 
   const scrollToBottom = () => {
@@ -279,6 +305,10 @@ export function MessageList({
     if (spacerRef.current) spacerRef.current.style.height = '0px';
     setNewAnswerBelow(false);
     setAtBottom(true);
+    if (dockHiddenRef.current) {
+      dockHiddenRef.current = false;
+      onDockHiddenChange?.(false);
+    }
     if (!scroller) return;
     scroller.scrollTo({
       top: scroller.scrollHeight,
@@ -361,6 +391,8 @@ export function MessageList({
                   question={precedingQuestion(messages, index)}
                   messages={messages}
                   onRate={onRate}
+                  onGoDeeper={onGoDeeper}
+                  sending={sending}
                 />
               </div>
             )}

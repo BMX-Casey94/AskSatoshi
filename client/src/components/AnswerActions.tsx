@@ -38,6 +38,8 @@ interface Props {
   question: string;
   messages: Message[];
   onRate?: (id: string, rating: 'up' | 'down') => void;
+  onGoDeeper?: (question: string) => void;
+  sending?: boolean;
 }
 
 function isAbort(err: unknown): boolean {
@@ -64,7 +66,7 @@ function ThumbIcon({ down = false }: { down?: boolean }) {
   );
 }
 
-export function AnswerActions({ message, question, messages, onRate }: Props) {
+export function AnswerActions({ message, question, messages, onRate, onGoDeeper, sending }: Props) {
   const menuId = useId();
   const buttonRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -245,6 +247,18 @@ export function AnswerActions({ message, question, messages, onRate }: Props) {
 
   return (
     <div className="answer-actions" role="group" aria-label="Answer actions">
+      {onGoDeeper && question.trim().length > 0 && (
+        <button
+          type="button"
+          className="answer-action"
+          disabled={sending}
+          onClick={() => onGoDeeper(question)}
+          aria-label="Get a more detailed, in-depth answer from the full record"
+          title="Get a longer, more thorough answer drawing on more of the record"
+        >
+          Go deeper
+        </button>
+      )}
       <button
         type="button"
         className="answer-action"

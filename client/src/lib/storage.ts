@@ -29,7 +29,7 @@ const SOURCE_CLASSES = new Set<SourceClass>([
   'news',
   'directory',
 ]);
-const DEPTHS = new Set<Depth>(['default', 'beginner', 'developer', 'historian']);
+const DEPTHS = new Set<Depth>(['default', 'beginner', 'developer', 'historian', 'indepth']);
 const MAX_FOLLOW_UPS = 3;
 const MAX_FOLLOW_UP_CHARS = 400;
 

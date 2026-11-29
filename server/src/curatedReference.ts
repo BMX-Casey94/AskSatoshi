@@ -24,6 +24,7 @@ export type DossierCategory =
   | 'early-record'
   | 'curiosity'
   | 'legal-record'
+  | 'historical-record'
   | 'commentary';
 
 export interface DossierEntry {
@@ -159,6 +160,19 @@ export function isDepartureQuestion(q: string): boolean {
   return false;
 }
 
+/**
+ * Governance, legal-dispute, funding-influence, and exchange-delisting questions
+ * (COPA, Kleiman, Mellor, Christen Ager-Hanssen, Black Cube, Epstein/Blockstream/MIT DCI,
+ * Theymos moderation, 2019 BSV delistings, signing sessions). Used to attach matching
+ * curated dossier entries alongside normal MCP/corpus evidence.
+ */
+const GOVERNANCE_DISPUTE =
+  /\b(copa|kleiman|mellor|tufty|ager[-\s]?hanssen|black\s+cube|bdo\s+drive|epstein|joi\s+ito|austin\s+hill|adam\s+back|blockstream|chaincode|mit\s+dci|digital\s+currency\s+initiative|theymos|hijack(?:ed|ing)?|delist(?:ed|ing|ings)?|class\s+action|competition\s+appeal|signing\s+sessions?|moving\s+coins?|rothschild|carbyne|kyle\s+roche)\b/i;
+
+export function isGovernanceDisputeQuestion(q: string): boolean {
+  return GOVERNANCE_DISPUTE.test(q);
+}
+
 /** Tech-retrieval hint so builder questions hit BRC-100 / SPV rather than a BTC prior. */
 export const IMPLEMENTATION_TECH_QUERY = 'BRC-100 BRC-62 OP_RETURN SPV wallet overlay SDK';
 
@@ -254,6 +268,27 @@ export class CuratedReference {
     // Fill any remaining slots by rank.
     for (const e of ranked) push(e);
     return picked;
+  }
+
+  /**
+   * Targeted BM25 lookup for governance, funding, legal-dispute and delisting questions.
+   * Returns only genuine BM25 matches (never unrelated pinned identity entries).
+   */
+  searchDisputeEntries(question: string, limit = 3): DossierEntry[] {
+    const raw = this.mini.search(question);
+    const top = raw[0]?.score ?? 0;
+    if (top < MIN_SCORE) return [];
+    return raw
+      .filter((h) => h.score >= Math.max(MIN_SCORE, top * 0.25))
+      .slice(0, limit)
+      .map((h) => ({
+        id: String(h.id),
+        category: h.category as DossierCategory,
+        title: String(h.title),
+        date: h.date ? String(h.date) : undefined,
+        url: h.url ? String(h.url) : undefined,
+        text: String(h.text),
+      }));
   }
 }
 

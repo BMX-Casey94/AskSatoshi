@@ -499,7 +499,21 @@ export function classifyRetrieval(q: string): RetrievalShape {
   return 'general';
 }
 
-export function slotBudget(shape: RetrievalShape, depth?: 'beginner' | 'developer' | 'historian'): SlotBudget {
+export function slotBudget(
+  shape: RetrievalShape,
+  depth?: 'beginner' | 'developer' | 'historian' | 'indepth',
+): SlotBudget {
+  if (depth === 'indepth') {
+    return {
+      essay: 6,
+      spec: 5,
+      primary: 4,
+      specLeads: shape === 'mechanism' || shape === 'named-spec',
+      primaryLeads: shape === 'satoshi-quote',
+      rankSpecs: shape === 'mechanism' || shape === 'named-spec',
+      subjectConstrained: false,
+    };
+  }
   if (shape === 'satoshi-quote') {
     return {
       essay: 2, spec: 0, primary: 3, specLeads: false, primaryLeads: true, rankSpecs: false, subjectConstrained: false,

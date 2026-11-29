@@ -141,12 +141,14 @@ describe('DEPTH_OPTIONS', () => {
   it('keeps each description to a single short line inside the menu', () => {
     expect(DEPTH_OPTIONS.map((option) => option.value)).toEqual([
       'default',
+      'indepth',
       'beginner',
       'developer',
       'historian',
     ]);
     expect(DEPTH_OPTIONS.map((option) => option.label)).toEqual([
       'Standard',
+      'In-Depth',
       'Beginner',
       'Developer',
       'Historian',

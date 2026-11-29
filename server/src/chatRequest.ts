@@ -124,7 +124,7 @@ const messageSchema = z.object({
  * how far the explanation is developed; facts stay as written. Those requests bypass
  * the question-keyed answer cache (see shouldCacheAnswer).
  */
-export const ANSWER_DEPTHS = ['beginner', 'developer', 'historian'] as const;
+export const ANSWER_DEPTHS = ['beginner', 'developer', 'historian', 'indepth'] as const;
 export const answerDepthSchema = z.enum(ANSWER_DEPTHS);
 export type AnswerDepth = z.infer<typeof answerDepthSchema>;
 

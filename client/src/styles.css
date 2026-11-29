@@ -1426,10 +1426,30 @@ button:disabled {
   margin: 0 auto;
   width: 100%;
   min-width: 0;
+  max-height: 420px;
+  opacity: 1;
+  transform: translateY(0);
+  transition: max-height 0.24s ease, opacity 0.2s ease, transform 0.24s ease, padding 0.24s ease;
+}
+
+.chat-dock--hidden {
+  max-height: 0;
+  padding-top: 0;
+  padding-bottom: 0;
+  opacity: 0;
+  transform: translateY(16px);
+  overflow: hidden;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chat-dock {
+    transition: none;
+  }
 }
 
 .chat-footnote {
-  margin: 8px 0 4px;
+  margin: 8px auto 4px;
   text-align: center;
   font-size: 0.72rem;
   color: var(--text-muted);

@@ -245,7 +245,7 @@ export function App() {
     }));
   };
 
-  const send = (rawText?: string) => {
+  const send = (rawText?: string, depthOverride?: Depth) => {
     // An image with an empty box still needs a real question, or the server rejects it.
     // The base64 stays on `sentImage` for this request only — never on the saved message.
     const text = messageTextForSend(rawText ?? composer, image !== null);
@@ -286,7 +286,7 @@ export function App() {
     // Payload: prior turns only — the server appends evidence to the question itself.
     // Window to the server's history budget and drop blank turns (an aborted stream
     // can leave an empty assistant bubble) so derived state can never fail validation.
-    const HISTORY_PAYLOAD_TURNS = 10; // mirrors the server's MAX_HISTORY_MESSAGES
+    const HISTORY_PAYLOAD_TURNS = 24; // mirrors the server's paid 1M-context history window
     const historyPayload = (activeThread?.messages ?? [])
       .filter((m) => !m.errorCode && m.content.trim().length > 0)
       .slice(-HISTORY_PAYLOAD_TURNS)
@@ -368,7 +368,7 @@ export function App() {
       onDone: () => {
         patchAssistant({ streaming: false });
       },
-    }, controller.signal, depth)
+    }, controller.signal, depthOverride ?? depth)
       .catch(() => {
         // Aborts and network failures land here; the message keeps whatever tokens
         // arrived. If none did, drop the placeholder rather than leave an empty
@@ -420,6 +420,12 @@ export function App() {
 
   const handleAsk = (question: string) => {
     send(question);
+  };
+
+  const handleGoDeeper = (question: string) => {
+    const clean = question.replace(/^Go deeper on:\s*/i, '').trim();
+    if (!clean) return;
+    send(`Go deeper on: ${clean}`, 'indepth');
   };
 
   // Retry a failed exchange: drop the error answer and its question, then resend the question.
@@ -576,6 +582,7 @@ export function App() {
           onDismissStorageNotice={() => setStore((s) => ({ ...s, storageNoticeSeen: true }))}
           onRate={handleRate}
           onAsk={handleAsk}
+          onGoDeeper={handleGoDeeper}
           depth={depth}
           onDepthChange={handleDepthChange}
           corpusUpdated={corpusUpdated}

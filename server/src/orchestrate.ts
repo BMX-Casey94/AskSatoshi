@@ -22,6 +22,7 @@ import type { SatoshiCorpus, CorpusDoc } from './satoshiCorpus.js';
 import { htmlToText } from './htmlText.js';
 import {
   implementationTechQuery,
+  isGovernanceDisputeQuestion,
   isIdentityQuestion,
   isImplementationQuestion,
   isDepartureQuestion,
@@ -130,6 +131,7 @@ const MAX_CORPUS_SLICE_CHARS = 3_000;
 const PANEL_EXCERPT_CHARS = 2_400;
 /** Cap on visible sources; keeps answers readable and citations meaningful. */
 const MAX_CITATIONS = 5;
+const INDEPTH_MAX_CITATIONS = 8;
 /** Cap per tier on uncitable internal curated cards (fact://, analysis://, ops://) admitted as model-facing evidence. */
 const MAX_INTERNAL_EVIDENCE_PER_TIER = 1;
 
@@ -725,16 +727,21 @@ function wrapAsQuotation(text: string): string {
  * historian answers put them first; a mechanism or named-spec answer keeps them at
  * the end so the specification is not sliced off.
  */
-function capCitations(citations: Citation[], reservePrimary = 0, primariesFirst = false): Citation[] {
-  if (reservePrimary <= 0) return citations.slice(0, MAX_CITATIONS);
+function capCitations(
+  citations: Citation[],
+  reservePrimary = 0,
+  primariesFirst = false,
+  maxCitations = MAX_CITATIONS,
+): Citation[] {
+  if (reservePrimary <= 0) return citations.slice(0, maxCitations);
   const primaries: Citation[] = [];
   const rest: Citation[] = [];
   for (const citation of citations) {
     if (citation.sourceClass === 'satoshi-primary' && primaries.length < reservePrimary) primaries.push(citation);
     else rest.push(citation);
   }
-  if (primariesFirst) return [...primaries, ...rest].slice(0, Math.max(MAX_CITATIONS, primaries.length));
-  const room = Math.max(0, MAX_CITATIONS - primaries.length);
+  if (primariesFirst) return [...primaries, ...rest].slice(0, Math.max(maxCitations, primaries.length));
+  const room = Math.max(0, maxCitations - primaries.length);
   return [...rest.slice(0, room), ...primaries];
 }
 
@@ -989,6 +996,7 @@ async function searchGrounding(
   const builder = isImplementationQuestion(intent);
   const developer = opts?.depth === 'developer';
   const historian = opts?.depth === 'historian';
+  const indepth = opts?.depth === 'indepth';
   const shape = classifyRetrieval(intent);
   const budget = slotBudget(shape, opts?.depth);
   // Depth and question shape choose which tier leads. A how-to-build question stays
@@ -1284,7 +1292,7 @@ async function searchGrounding(
         }
         const prose = mergeDistinctProse(richer?.prose, p.excerpt);
         const excerptBudget =
-          sourceClass === 'spec' && developer ? DEVELOPER_SPEC_EXCERPT_CHARS : MAX_EXCERPT_CHARS;
+          indepth || (sourceClass === 'spec' && developer) ? DEVELOPER_SPEC_EXCERPT_CHARS : MAX_EXCERPT_CHARS;
         const text = prose ? cleanSlice(prose, excerptBudget) : '';
         const date = p.date || richer?.date;
         const title = cleanTitle(p.title) ?? p.title;
@@ -1305,8 +1313,8 @@ async function searchGrounding(
   };
 
   const [essayTier, techTier] = await Promise.all([
-    hydrate(essayPicked, 'later-commentary', !broad),
-    hydrate(techPicked, 'spec', !broad || developer),
+    hydrate(essayPicked, 'later-commentary', !broad || indepth),
+    hydrate(techPicked, 'spec', !broad || developer || indepth),
   ]);
 
   // Second hop (builder questions only): the first hop's commentary names the candidate
@@ -1420,6 +1428,7 @@ async function searchGrounding(
       numbered.flatMap((e) => (e.citation ? [e.citation] : [])),
       reservePrimary,
       leadWithPrimary,
+      indepth ? INDEPTH_MAX_CITATIONS : MAX_CITATIONS,
     ),
     leadAngle,
   };
@@ -1632,6 +1641,28 @@ export async function groundQuestion(
         return primitive ? primitive.test(blob) : false;
       },
     });
+  }
+  // Governance, legal-dispute, funding-influence and delisting questions carry matching
+  // curated historical/legal entries alongside normal MCP/corpus evidence.
+  if (deps.curated && isGovernanceDisputeQuestion(intent)) {
+    const disputeHits = deps.curated.searchDisputeEntries(intent, 3);
+    if (disputeHits.length > 0) {
+      const disputeRecord: ScalingRecord = {
+        evidenceText: [
+          'DOCUMENTED GOVERNANCE, FUNDING & LEGAL RECORD (distinguish documented facts from disputed claims and unproven allegations):',
+          ...disputeHits.map((e) => `${e.title}${e.date ? ` (${e.date.slice(0, 4)})` : ''}\n${e.text}`),
+        ].join('\n\n'),
+        citations: disputeHits
+          .filter((e) => Boolean(e.url))
+          .map((e) => ({
+            label: e.title,
+            title: e.title,
+            url: e.url,
+            excerpt: cleanSlice(e.text, PANEL_EXCERPT_CHARS),
+          })),
+      };
+      return withScalingRecord(grounding, disputeRecord, { keepPinned: 1 });
+    }
   }
   return grounding;
 }
@@ -1976,6 +2007,7 @@ const MECHANISM_POOLS: Record<StyleDepth, readonly string[]> = {
   beginner: [SEED_OFTEN_WRONG, SEED_ABSENT, SEED_EXAMPLE],
   developer: [SEED_EXAMPLE, SEED_QUANTITY, SEED_ABSENT],
   historian: [SEED_HISTORICAL, SEED_OUTRIGHT, SEED_QUANTITY],
+  indepth: [SEED_OUTRIGHT, SEED_CONCRETE_MECHANISM, SEED_HISTORICAL],
 };
 
 const CLAIM_POOLS: Record<StyleDepth, readonly string[]> = {
@@ -1983,6 +2015,7 @@ const CLAIM_POOLS: Record<StyleDepth, readonly string[]> = {
   beginner: [SEED_GETS_RIGHT, SEED_OFTEN_WRONG, SEED_OUTRIGHT],
   developer: [SEED_GETS_RIGHT, SEED_EXAMPLE, SEED_QUANTITY, SEED_CONCRETE_MECHANISM],
   historian: [SEED_GETS_RIGHT, SEED_HISTORICAL, SEED_ABSENT],
+  indepth: [SEED_GETS_RIGHT, SEED_HISTORICAL, SEED_DISTINCTION],
 };
 
 const GENERAL_POOLS: Record<StyleDepth, readonly string[]> = {
@@ -1990,6 +2023,7 @@ const GENERAL_POOLS: Record<StyleDepth, readonly string[]> = {
   beginner: [SEED_OUTRIGHT, SEED_OFTEN_WRONG, SEED_EXAMPLE],
   developer: [SEED_EXAMPLE, SEED_QUANTITY, SEED_ABSENT],
   historian: [SEED_HISTORICAL, SEED_ABSENT, SEED_OUTRIGHT],
+  indepth: [SEED_OUTRIGHT, SEED_HISTORICAL, SEED_CONCRETE_MECHANISM],
 };
 
 const STYLE_SHIFT: Record<StyleDepth, number> = {
@@ -1997,6 +2031,7 @@ const STYLE_SHIFT: Record<StyleDepth, number> = {
   beginner: 1,
   developer: 2,
   historian: 3,
+  indepth: 0,
 };
 
 /** Yes/no and loaded claims. These keep the "what the question gets right" opener. */
@@ -2175,6 +2210,15 @@ const DEPTH_LINES: Record<AnswerDepth, string> = {
     'Distinguish the primary record from later commentary, and emphasise the 2008–2011 record and the sequence of events.',
     'Do not supply a date, thread, post or email that is not in the EVIDENCE.',
     'If the EVIDENCE has dated primary-record items, lead with the earliest relevant one and walk forward in time; if it has none, say plainly in one clause that the dated record on this point is thin rather than padding.',
+    DEPTH_NO_STOCK,
+    DEPTH_SCOPE,
+  ].join(' '),
+  indepth: [
+    'DEPTH: in-depth — deliver a thorough, comprehensive, long-form answer grounded in every relevant dimension of the EVIDENCE.',
+    'Structure the answer cleanly with short ## section headings where helpful (this overrides the single-flowing-paragraph rule).',
+    'Develop the full reasoning: cover the core mechanism or argument, the relevant protocol specifics or historical context, practical trade-offs and alternatives (including non-BRC approaches where building is discussed), and any nuances, caveats, or tensions in the EVIDENCE.',
+    'Aim for rich substance (roughly 700–1,800 words when the EVIDENCE supports it) — never pad with filler, but do not compress or skip relevant evidence.',
+    'If the EVIDENCE is thin on a sub-point, say so plainly rather than inventing details.',
     DEPTH_NO_STOCK,
     DEPTH_SCOPE,
   ].join(' '),

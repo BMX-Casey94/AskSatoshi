@@ -123,4 +123,20 @@ describe('deriveFollowUps', () => {
   it('returns an empty list when there are no sources', () => {
     expect(deriveFollowUps([], ask)).toEqual([]);
   });
+
+  it('varies phrasing across multiple sources of the same class', () => {
+    const chips = deriveFollowUps(
+      [
+        { label: '1', title: 'Merkle trees', sourceClass: 'satoshi-primary' },
+        { label: '2', title: 'Difficulty adjustment', sourceClass: 'satoshi-primary' },
+        { label: '3', title: 'Alert key', sourceClass: 'satoshi-primary' },
+      ],
+      ask,
+    );
+    expect(chips).toEqual([
+      'What did Satoshi say about Merkle trees?',
+      'How did Satoshi explain Difficulty adjustment?',
+      "What was Satoshi's view on Alert key?",
+    ]);
+  });
 });

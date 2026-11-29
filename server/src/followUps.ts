@@ -97,23 +97,50 @@ function contentTokens(text: string): string[] {
     .filter((token) => token.length >= 3 && !GLUE.has(token));
 }
 
-function templateFor(sourceClass: FollowUpSource['sourceClass']): (subject: string) => string {
-  switch (sourceClass) {
-    case 'satoshi-primary':
-      return (subject) => `What did Satoshi say about ${subject}?`;
-    case 'spec':
-      return (subject) => `What does the specification say about ${subject}?`;
-    case 'later-commentary':
-      return (subject) => `What does the later commentary say about ${subject}?`;
-    case 'historical-record':
-      return (subject) => `What does the historical record say about ${subject}?`;
-    case 'news':
-      return (subject) => `What has been reported about ${subject}?`;
-    case 'directory':
-      return (subject) => `What else is listed alongside ${subject}?`;
-    default:
-      return (subject) => `What else is recorded about ${subject}?`;
-  }
+const TEMPLATES: Record<FollowUpSourceClass | 'default', readonly ((subject: string) => string)[]> = {
+  'satoshi-primary': [
+    (subject) => `What did Satoshi say about ${subject}?`,
+    (subject) => `How did Satoshi explain ${subject}?`,
+    (subject) => `What was Satoshi's view on ${subject}?`,
+  ],
+  spec: [
+    (subject) => `What does the specification say about ${subject}?`,
+    (subject) => `How is ${subject} specified?`,
+    (subject) => `What are the protocol rules for ${subject}?`,
+  ],
+  'later-commentary': [
+    (subject) => `What does the later commentary say about ${subject}?`,
+    (subject) => `How do the later essays treat ${subject}?`,
+    (subject) => `What is the later argument on ${subject}?`,
+  ],
+  'historical-record': [
+    (subject) => `What does the historical record say about ${subject}?`,
+    (subject) => `What happened with ${subject} in the record?`,
+    (subject) => `What is documented about ${subject}?`,
+  ],
+  news: [
+    (subject) => `What has been reported about ${subject}?`,
+    (subject) => `What is the latest reporting on ${subject}?`,
+    (subject) => `What did CoinGeek report on ${subject}?`,
+  ],
+  directory: [
+    (subject) => `What else is listed alongside ${subject}?`,
+    (subject) => `What other projects relate to ${subject}?`,
+    (subject) => `Which apps sit beside ${subject}?`,
+  ],
+  default: [
+    (subject) => `What else is recorded about ${subject}?`,
+    (subject) => `What more is in the record on ${subject}?`,
+    (subject) => `How does the record cover ${subject}?`,
+  ],
+};
+
+function templateFor(
+  sourceClass: FollowUpSource['sourceClass'],
+  occurrence = 0,
+): (subject: string) => string {
+  const pool = TEMPLATES[sourceClass ?? 'default'] ?? TEMPLATES.default;
+  return pool[occurrence % pool.length]!;
 }
 
 function namesLivingCandidate(text: string): boolean {
@@ -181,6 +208,7 @@ function resembles(userQuestion: string, followUp: string, subject: string): boo
 export function deriveFollowUps(sources: readonly FollowUpSource[], question: string): string[] {
   const seenSubjects = new Set<string>();
   const seenQuestions = new Set<string>();
+  const classCounts = new Map<string, number>();
   const out: string[] = [];
   for (const source of sources) {
     if (out.length >= MAX_FOLLOW_UPS) break;
@@ -189,12 +217,15 @@ export function deriveFollowUps(sources: readonly FollowUpSource[], question: st
     const subjectKey = normalise(subject);
     if (seenSubjects.has(subjectKey)) continue;
     seenSubjects.add(subjectKey);
-    const questionText = fitSubject(templateFor(source.sourceClass), subject);
+    const classKey = source.sourceClass ?? 'default';
+    const occurrence = classCounts.get(classKey) ?? 0;
+    const questionText = fitSubject(templateFor(source.sourceClass, occurrence), subject);
     if (!questionText) continue;
     if (resembles(question, questionText, subject)) continue;
     const questionKey = normalise(questionText);
     if (seenQuestions.has(questionKey)) continue;
     seenQuestions.add(questionKey);
+    classCounts.set(classKey, occurrence + 1);
     out.push(questionText);
   }
   return out;

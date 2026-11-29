@@ -35,7 +35,13 @@ import { bareInputClarification, isBareOffTopicShape } from './bareInput.js';
 import { deriveFollowUps } from './followUps.js';
 import { runChain, type ChainRequest } from './llm.js';
 import { McpBridge } from './mcp.js';
-import { configuredTiers, eligibleTiers, evidenceBudgetFor, type ProviderKeys } from './models.config.js';
+import {
+  configuredTiers,
+  eligibleTiers,
+  evidenceBudgetFor,
+  historyBudgetFor,
+  type ProviderKeys,
+} from './models.config.js';
 import {
   buildCitationFilter,
   buildSystemPrompt,
@@ -51,6 +57,7 @@ import {
 } from './orchestrate.js';
 import {
   buildQueryUnderstandingRequest,
+  isPurelyPhatic,
   parseQueryUnderstanding,
   rewriteCacheKey,
   RewriteCache,
@@ -89,8 +96,6 @@ const ALLOWED_ORIGINS = (process.env.ALLOWED_ORIGIN ?? 'http://localhost:5173')
   .map((o) => o.trim())
   .filter(Boolean);
 
-const MAX_HISTORY_MESSAGES = 10;
-const MAX_HISTORY_CHARS = 12_000;
 /**
  * Bound on the query-understanding pass. It gates grounding, so it must stay cheap:
  * on timeout the request fails open to the deterministic regex path below.
@@ -373,6 +378,51 @@ app.post('/api/chat', chatGuards, async (req: express.Request, res: express.Resp
     //     question+context, bounded by a tight timeout; any failure falls back to the
     //     deterministic regex contextualiser.
     const hasKeys = !!(keys.gemini || keys.groq || keys.openrouter);
+    const firstUsable = eligibleTiers(keys, !!image).find((t) => breaker.isUsable(t.id));
+    const historyBudget = historyBudgetFor(firstUsable);
+
+    // Helper: build the windowed chat history (newest-first up to the tier's budget),
+    // stripping stale [n] citation markers from earlier turns.
+    const buildHistory = (): ChainRequest['history'] => {
+      const stripCites = (s: string) => s.replace(/\[\d{1,2}\]/g, '').replace(/ {2,}/g, ' ');
+      const windowed = messages.slice(-historyBudget.maxMessages - 1, -1);
+      const out: ChainRequest['history'] = [];
+      let chars = 0;
+      for (let i = windowed.length - 1; i >= 0; i--) {
+        const m = windowed[i]!;
+        if (chars + m.content.length > historyBudget.maxChars) break;
+        out.unshift({ role: m.role, content: stripCites(m.content) });
+        chars += m.content.length;
+      }
+      return out;
+    };
+
+    // Fast-path for purely phatic social niceties ("Thanks", "Hello", "Got it", "Bye"):
+    // skip retrieval, rewrite, citation filtering, and review completely so we never
+    // re-inject evidence or repeat previous answers.
+    if (!image && hasKeys && isPurelyPhatic(question)) {
+      const picked = buildHistory();
+      const result = await runChain(
+        {
+          system: buildSystemPrompt('none', undefined, { conversational: true }),
+          history: picked,
+          userContent: buildUserContent(question),
+        },
+        {
+          keys,
+          breaker,
+          signal: controller.signal,
+          onDelta: () => undefined,
+          buffered: true,
+        },
+      );
+      sseWrite(res, 'delta', { text: result.text });
+      sseWrite(res, 'meta', { mode: 'none', general: true, citations: [], followUps: [] });
+      sseWrite(res, 'done', {});
+      finish();
+      return;
+    }
+
     // Constrained mode: when two or fewer tiers can take a request right now, spend the
     // scarce quota on the answer alone and skip the auxiliary rewrite/filter calls.
     // Those calls are fail-open enhancements — under a rate squeeze they only multiply
@@ -461,6 +511,33 @@ app.post('/api/chat', chatGuards, async (req: express.Request, res: express.Resp
     } else if (expansion.status === 'timeout') {
       console.info('[short-expand] no reply (timeout or provider error)');
     }
+
+    // LLM router decided no new retrieval is needed (e.g. "summarise that in 3 bullets",
+    // "you're repeating yourself"). Answer directly from chat history without re-injecting
+    // the same evidence pack.
+    if (!image && hasKeys && understanding?.needsRetrieval === false && priorMessages.length > 0) {
+      const picked = buildHistory();
+      const result = await runChain(
+        {
+          system: buildSystemPrompt('none', undefined, { conversational: true, depth }),
+          history: picked,
+          userContent: buildUserContent(question),
+        },
+        {
+          keys,
+          breaker,
+          signal: controller.signal,
+          onDelta: () => undefined,
+          buffered: true,
+        },
+      );
+      sseWrite(res, 'delta', { text: result.text });
+      sseWrite(res, 'meta', { mode: 'none', general: true, citations: [], followUps: [] });
+      sseWrite(res, 'done', {});
+      finish();
+      return;
+    }
+
     const retrievalQuery = understanding?.query ?? contextualQuery(question, priorUser);
     const variants = mergeRetrievalQueries(understanding?.variants ?? [], expansion.phrases);
     const baseGrounding = await groundQuestion(retrievalQuery, { mcp, corpus, curated }, {
@@ -513,19 +590,8 @@ app.post('/api/chat', chatGuards, async (req: express.Request, res: express.Resp
       return;
     }
 
-    // 3. Trim history to stay well under the tightest free-tier TPM (Groq: 8K).
-    //    Walk newest-first for the budget, then send chronologically (user/assistant
-    //    alternating). Strip stale [n] markers — they referenced a previous turn's sources.
-    const stripCites = (s: string) => s.replace(/\[\d{1,2}\]/g, '').replace(/ {2,}/g, ' ');
-    const windowed = messages.slice(-MAX_HISTORY_MESSAGES - 1, -1);
-    const picked: ChainRequest['history'] = [];
-    let chars = 0;
-    for (let i = windowed.length - 1; i >= 0; i--) {
-      const m = windowed[i]!;
-      if (chars + m.content.length > MAX_HISTORY_CHARS) break;
-      picked.unshift({ role: m.role, content: stripCites(m.content) });
-      chars += m.content.length;
-    }
+    // 3. Trim history to the active tier's budget (compact for free tiers, roomy for paid 1M).
+    const picked = buildHistory();
 
     // Run a strict citation relevance filter in parallel with the answer — it needs only
     // the question and candidate citations, so it adds no latency. Word-sense false
@@ -544,13 +610,18 @@ app.post('/api/chat', chatGuards, async (req: express.Request, res: express.Resp
     // Trim the evidence block when the request is headed for a free tier, so the whole
     // grounded prompt fits under that tier's per-minute token ceiling. Paid tiers (the
     // funded OpenRouter primary) have a 1M context and get the full evidence.
-    const firstUsable = eligibleTiers(keys, !!image).find((t) => breaker.isUsable(t.id));
     const evidenceBudget = evidenceBudgetFor(firstUsable);
-    // One prompt context for the draft and any revision. A fresh depth, style seed,
-    // invitation seed or lead angle would shift the voice instructions while the
-    // revision is told to keep the same voice. The angle was chosen during grounding.
-    const styleSeed = usedDirectory ? DIRECTORY_STYLE_SEED : pickStyleSeed(question, depth);
-    const invitationSeed = pickInvitationSeed();
+    // One prompt context for the draft and any revision. Follow-up turns omit the
+    // formulaic style seed so the reply flows naturally from the thread, and closing
+    // invitations are suppressed whenever the prior assistant turn ended with a question.
+    const isFollowUpTurn = !standalone || Boolean(understanding?.followUp);
+    const priorAssistant = [...picked].reverse().find((m) => m.role === 'assistant')?.content;
+    const styleSeed = usedDirectory
+      ? DIRECTORY_STYLE_SEED
+      : isFollowUpTurn
+        ? undefined
+        : pickStyleSeed(question, depth);
+    const invitationSeed = pickInvitationSeed(priorAssistant);
     const promptCtx = {
       questionClass: questionClass(question),
       styleSeed,

@@ -36,9 +36,9 @@ export const FREE_MAX_OUTPUT_TOKENS = 2_048;
 export const PAID_MAX_OUTPUT_TOKENS = 8_192;
 
 export const MODEL_CHAIN: ModelTier[] = [
-  // Paid workhorse: GA until ≥May 2027, $0.25/1M in + $1.50/1M out, 1M context, vision.
+  // Paid workhorse: Gemini 3.1 Flash (1M context, vision, strong instruction-following).
   // A funded OpenRouter key makes this the reliable primary; free tiers are overflow.
-  { id: 'openrouter-flash-lite', provider: 'openrouter', model: 'google/gemini-3.1-flash-lite', vision: true, maxOutputTokens: PAID_MAX_OUTPUT_TOKENS },
+  { id: 'openrouter-flash', provider: 'openrouter', model: 'google/gemini-3.1-flash', vision: true, maxOutputTokens: PAID_MAX_OUTPUT_TOKENS },
   // Paid backup, non-Google: DeepSeek V4 Flash (~$0.05/1M in, $0.16/1M out, 1M+ context).
   // A stall on the Google primary fails over to another paid model, not a capped free one.
   { id: 'openrouter-deepseek-flash', provider: 'openrouter', model: 'deepseek/deepseek-v4-flash', vision: false, maxOutputTokens: PAID_MAX_OUTPUT_TOKENS },
@@ -88,4 +88,17 @@ export const FREE_EVIDENCE_CHARS = 3_500;
 
 export function evidenceBudgetFor(tier: ModelTier | undefined): number | undefined {
   return tier?.free ? FREE_EVIDENCE_CHARS : undefined;
+}
+
+export interface HistoryBudget {
+  maxMessages: number;
+  maxChars: number;
+}
+
+/** Free tiers (Groq 8K TPM) keep a tight history window; paid 1M-context tiers get deeper memory. */
+export const FREE_HISTORY_BUDGET: HistoryBudget = { maxMessages: 10, maxChars: 12_000 };
+export const PAID_HISTORY_BUDGET: HistoryBudget = { maxMessages: 24, maxChars: 48_000 };
+
+export function historyBudgetFor(tier: ModelTier | undefined): HistoryBudget {
+  return tier?.free ? FREE_HISTORY_BUDGET : PAID_HISTORY_BUDGET;
 }

@@ -24,6 +24,8 @@ export interface QueryUnderstanding {
   variants: string[];
   /** True when the message only makes sense via the conversation — never cache those answers as standalone. */
   followUp: boolean;
+  /** False when the turn is purely conversational or meta-feedback that should not re-query the knowledge base. */
+  needsRetrieval?: boolean;
 }
 
 /**
@@ -227,6 +229,22 @@ const COURTESY =
   /^(?:hi|hiya|hello|hey|yo|morning|afternoon|evening|thanks|thank you|cheers|ta|ok|okay|great|nice|cool|lovely|interesting|wow|lol|haha|bye|goodbye|noted|fair enough)\b[\s\w'’.,!-]*$/i;
 
 /**
+ * Deterministic fast-path for standalone social niceties ("Thanks", "Hello", "Got it",
+ * "Bye", etc.). Anchored full-string match with no question mark: skips both the
+ * query-understanding LLM call and knowledge-base retrieval so conversational turns
+ * never re-inject evidence or repeat previous answers.
+ */
+const PURELY_PHATIC =
+  /^(?:(?:hi|hello|hey|yo|hiya|howdy|greetings|good\s+(?:morning|afternoon|evening|day|night)|gm)(?:\s+(?:there|satoshi|nakamoto))?|(?:thanks|thank\s+you|thx|ty|cheers|ta|much\s+appreciated|appreciate\s+it)(?:\s+(?:satoshi|nakamoto|so\s+much|a\s+lot|very\s+much|mate))?|(?:ok|okay|k|got\s+it|gotcha|understood|makes\s+sense|fair\s+enough|noted|cool|nice|nice\s+one|great|awesome|brilliant|lovely|perfect|sounds\s+good|all\s+good|no\s+worries|will\s+do|roger|right)(?:\s+(?:thanks|thank\s+you|cheers|satoshi))?|(?:bye|goodbye|see\s+ya|see\s+you|later|cya|take\s+care|farewell)(?:\s+(?:satoshi|nakamoto))?)[.!,\s]*$/i;
+
+export function isPurelyPhatic(question: string): boolean {
+  const q = question.trim();
+  if (!q || q.includes('?')) return false;
+  if (hasProtocolId(q)) return false;
+  return PURELY_PHATIC.test(q);
+}
+
+/**
  * When is the understanding pass NOT worth the latency/quota? Bare courtesies, and
  * standalone questions that already carry a strong protocol identifier — the
  * deterministic path retrieves those perfectly today.
@@ -234,6 +252,7 @@ const COURTESY =
 export function shouldSkipRewrite(question: string): boolean {
   const q = question.trim();
   if (!q) return true;
+  if (isPurelyPhatic(q)) return true;
   if (q.split(/\s+/).length <= 8 && !q.includes('?') && COURTESY.test(q)) return true;
   return hasProtocolId(q) && !FOLLOW_UP_REFERENCE.test(q);
 }
@@ -249,8 +268,9 @@ const QUERY_UNDERSTANDING_SYSTEM = [
   '- "variants": up to 3 alternative phrasings of the same need, using the vocabulary a source document would actually use — technical terms, historical descriptions, synonyms. Documents rarely say "leave" or "move on"; they say "withdrew from public view", "departure", "disillusioned". Variants may drop the user\'s wording entirely.',
   '- Keep each variant TIGHT: 3 to 8 content words, no stopwords. The search is AND-first, so a single word that does not appear in the target document kills the whole variant. Short and dense beats long and descriptive.',
   '- Variants must differ from "query" and from each other. Bare search phrases — no questions, no padding, no punctuation flourish.',
+  '- Set "needs_retrieval": false ONLY when the message needs no new knowledge-base lookup: pure meta-feedback ("you are repeating yourself", "stop asking questions"), pure reformatting/summarising of the previous answer ("summarise that in 3 bullets", "make that shorter"), or standalone social niceties. Always set "needs_retrieval": true for any factual, technical, historical, or mixed message ("Thanks! What about SPV?").',
   'Reply with ONLY a JSON object on one line, no prose, no markdown fences:',
-  '{"query": "<standalone query>", "variants": ["<phrasing>", ...], "followup": <true if the message only makes sense via the conversation, else false>}',
+  '{"needs_retrieval": true, "query": "<standalone query>", "variants": ["<phrasing>", ...], "followup": <true if the message only makes sense via the conversation, else false>}',
 ].join('\n');
 
 const MAX_HISTORY_MESSAGES = 4;
@@ -330,6 +350,9 @@ export function parseQueryUnderstanding(
   }
   if (typeof parsed !== 'object' || parsed === null) return undefined;
   const obj = parsed as Record<string, unknown>;
+  if (obj.needs_retrieval === false) {
+    return { query: question.trim(), variants: [], followUp: obj.followup === true, needsRetrieval: false };
+  }
   const query = typeof obj.query === 'string' ? obj.query.replace(/\s+/g, ' ').trim() : '';
   if (query.length < 3 || query.length > MAX_QUERY_CHARS) return undefined;
   if (!sharesAnchor(query, question, context)) return undefined;
@@ -347,7 +370,7 @@ export function parseQueryUnderstanding(
       if (variants.length >= MAX_VARIANTS) break;
     }
   }
-  return { query, variants, followUp: obj.followup === true };
+  return { query, variants, followUp: obj.followup === true, needsRetrieval: true };
 }
 
 /** Cache key for a rewrite: the question plus the prior turn it was resolved against. */

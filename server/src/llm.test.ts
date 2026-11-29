@@ -196,8 +196,8 @@ describe('runChain', () => {
         providers: { openrouter: visionProbe },
       },
     );
-    expect(result.tierId).toBe('openrouter-flash-lite');
-    expect(seenModels).toEqual(['google/gemini-3.1-flash-lite']);
+    expect(result.tierId).toBe('openrouter-flash');
+    expect(seenModels).toEqual(['google/gemini-3.1-flash']);
   });
 
   it('fails an image over to the next vision tier and never calls a text-only model', async () => {
@@ -229,7 +229,7 @@ describe('runChain', () => {
     );
     expect(result).toEqual({ text: 'from qwen', tierId: 'groq-qwen3.6-27b', truncated: false });
     expect(seen).toEqual([
-      { id: 'openrouter-flash-lite', model: 'google/gemini-3.1-flash-lite', image: 'iVBORw0K' },
+      { id: 'openrouter-flash', model: 'google/gemini-3.1-flash', image: 'iVBORw0K' },
       { id: 'gemini-3.6-flash', model: 'gemini-3.6-flash', image: 'iVBORw0K' },
       { id: 'gemini-3.5-flash', model: 'gemini-3.5-flash', image: 'iVBORw0K' },
       { id: 'groq-qwen3.6-27b', model: 'qwen/qwen3.6-27b', image: 'iVBORw0K' },

@@ -3,6 +3,7 @@ import {
   buildQueryUnderstandingRequest,
   expandTerms,
   headNounQuery,
+  isPurelyPhatic,
   parseQueryUnderstanding,
   phraseExpansionQueries,
   rewriteCacheKey,
@@ -139,6 +140,7 @@ describe('parseQueryUnderstanding', () => {
       query: 'why Satoshi left Bitcoin departure',
       variants: ['withdrew from public view disillusioned'],
       followUp: false,
+      needsRetrieval: true,
     });
   });
 
@@ -233,5 +235,35 @@ describe('RewriteCache', () => {
     cache.set('c', { query: 'c', variants: [], followUp: false });
     expect(cache.get('a')).toBeUndefined();
     expect(cache.get('c')).toBeDefined();
+  });
+});
+
+describe('isPurelyPhatic', () => {
+  it('matches standalone social niceties without a question mark', () => {
+    for (const msg of ['Thanks', 'Thank you!', 'Hello', 'Hi Satoshi', 'Got it.', 'Cheers!', 'Bye']) {
+      expect(isPurelyPhatic(msg)).toBe(true);
+    }
+  });
+
+  it('rejects mixed messages and real questions', () => {
+    for (const msg of ['Thanks! What about SPV?', 'Hello, how does mining work?', 'Thanks?', 'BRC-100']) {
+      expect(isPurelyPhatic(msg)).toBe(false);
+    }
+  });
+});
+
+describe('needs_retrieval routing', () => {
+  it('parses needs_retrieval: false for meta-feedback without requiring a query', () => {
+    const u = parseQueryUnderstanding(
+      '{"needs_retrieval": false, "query": "", "variants": [], "followup": true}',
+      'Summarise that in 3 bullets',
+      'What is SPV?',
+    );
+    expect(u).toEqual({
+      query: 'Summarise that in 3 bullets',
+      variants: [],
+      followUp: true,
+      needsRetrieval: false,
+    });
   });
 });

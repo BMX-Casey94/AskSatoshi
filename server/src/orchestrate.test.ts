@@ -679,6 +679,16 @@ describe('prompt construction', () => {
     expect(rec.evidenceText.startsWith('SATOSHI DEPARTURE — DOCUMENTED RECORD AND ATTRIBUTED ACCOUNT')).toBe(true);
   });
 
+  it('has a documented-record register keyed to the INTEGYRS record marker', () => {
+    const sys = buildSystemPrompt('reference');
+    expect(sys).toContain('INTEGYRS — DOCUMENTED RECORD AND ATTRIBUTED CONTEXT');
+    const rec = JSON.parse(
+      readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'data', 'integyrs-record.json'), 'utf8'),
+    ) as { evidenceText: string };
+    expect(rec.evidenceText.startsWith('INTEGYRS — DOCUMENTED RECORD AND ATTRIBUTED CONTEXT')).toBe(true);
+    expect(rec.evidenceText).toContain('Dr Craig Wright');
+  });
+
   it('grounds a departure question as reference with the record first', async () => {
     const curated = loadCuratedReference();
     const g = await groundQuestion('Why did you leave Bitcoin?', {

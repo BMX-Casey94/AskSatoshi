@@ -6,6 +6,7 @@
  * the rewrite can add protocol vocabulary that would hide a genuine news question.
  */
 
+import { isBrcCatalogueQuestion } from './brcCatalogue.js';
 import {
   NEWS_PROVENANCE_NOTE,
   looksLikeNewsQuestion,
@@ -27,7 +28,9 @@ export function withNewsEvidence(
   variants: readonly string[] | undefined,
   news: Pick<CoinGeekNews, 'searchAll'> | null,
 ): NewsGroundingResult {
-  if (!news || !looksLikeNewsQuestion(question)) return { grounding, usedNews: false };
+  if (!news || isBrcCatalogueQuestion(question) || !looksLikeNewsQuestion(question)) {
+    return { grounding, usedNews: false };
+  }
 
   const queries = [...new Set([question, ...(variants ?? [])].map((q) => q.trim()).filter(Boolean))].slice(0, 3);
   const hits = news.searchAll(queries);

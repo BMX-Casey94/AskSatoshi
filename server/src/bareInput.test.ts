@@ -52,7 +52,7 @@ describe('bare off-topic inputs', () => {
   });
 
   it('does not catch short Bitcoin queries, even with no retrieved evidence', () => {
-    for (const word of ['Bitcoin', 'blocks', 'Merkle trees', 'BRC-100', 'timecoin', 'UTXO', 'SPV', 'opcode', 'Script']) {
+    for (const word of ['Bitcoin', 'blocks', 'Merkle trees', 'BRC-100', 'timecoin', 'Integyrs', 'UTXO', 'SPV', 'opcode', 'Script']) {
       expect(isRecognisedBitcoinFragment(word), word).toBe(true);
       expect(bareInputClarification(word, NONE), word).toBeNull();
     }

@@ -1,0 +1,39 @@
+{
+  "pin": {
+    "compiledAt": "2026-12-19",
+    "note": "Curated framing and attributed record for INTEGYRS (integyrs.com). Clarifies Bitcoin's role as one component (the ownership/settlement layer) inside a wider multi-layer architecture for device-bound usable possession, explains the digital-scarcity problem, and separates Satoshi's 2008–2011 written record from Dr Craig Wright's later statements and the eight linked US patent grants."
+  },
+  "evidenceText": "INTEGYRS — DOCUMENTED RECORD AND ATTRIBUTED CONTEXT (every technical and roadmap claim below is project-reported by integyrs.com unless attributed to a published patent record; present claims as such, keep caveats plain, and never state the Satoshi identity question as settled either way):\n\nWHAT INTEGYRS IS AND HOW BITCOIN FITS INTO IT:\nINTEGYRS (https://integyrs.com, tagline 'Building digital ownership into devices.') is an experimental technology programme developing device-bound digital ownership and transferable digital scarcity. Architecturally, it does not frame itself merely as a conventional application bolted onto BSV; rather, it treats Bitcoin (BSV) as one component — the on-chain ownership and settlement layer — inside a broader multi-layer design that combines on-chain possession state, fresh state observation, threshold access committees, and a proposed protected-device hardware boundary.\n\nTHE DIGITAL SCARCITY PROBLEM:\nIn computer science, strictly uncopyable digital files (pure software copy protection / DRM) have long been regarded as impossible: any bit sequence a general-purpose machine can read can be copied, and displayed output can be photographed or recorded. Bitcoin (2008) solved scarce ledger units (preventing double-spending of coins), not scarce possession of copyable content — and standard NFTs (such as ERC-721) transfer a registry token without enforcing protected use of the underlying file. INTEGYRS explicitly concedes that encrypted bytes and storage can still be freely replicated; instead, it defines digital scarcity around usable possession, where transferring an on-chain ownership record shifts system-recognised authority to obtain fresh, short-lived, recipient-bound access to independently encrypted content sections enforced at a protected endpoint.\n\nCURRENT STATUS AND CAVEATS (project-reported, not independently audited):\n- Experimental software alpha: tested offline and against an isolated SV Node 1.2.3 regtest node using ordinary software keys, mock endpoint attestation, a single-process 3-of-5 threshold committee, and online fresh-state checks (no offline access). No public source repository, SDK, binary, public API, or independent security audit is published.\n- Protected-device hardware architecture (Gate 02): design underway and not yet validated. Stronger resistance to a compromised host OS or a colluding remote committee depends on future compulsory hardware enforcement and anti-rollback state.\n- Private verifiable voting pilot: experimental local ElGamal and offline zero-knowledge proof core; BSV Script spending-condition validation on a node, receipt-freeness, and anonymous eligibility remain open.\n- Roadmap targets stated on the site (beta in early 2027, staged live rollout by April 2028) are development targets subject to passing acceptance gates, not production guarantees.\n\nRELATIONSHIP TO SATOSHI'S WRITINGS AND DR CRAIG WRIGHT (STRICTLY ATTRIBUTED):\n- Nothing in Satoshi Nakamoto's 2008–2011 written record (the white paper, forum posts, or archived emails) mentions INTEGYRS or hardware-enforced digital content possession.\n- On https://integyrs.com/patents, INTEGYRS lists eight published US patent grants (granted 2022–2025: US11356280B2, US11621833B2, US12182805B2, US12256000B2, US12367468B2, US12380182B2, US12499424B2, and US12505435B2) naming Dr Craig Steven Wright as co-inventor (with assignees listed as nChain Holdings Ltd / nChain Licensing AG on Google Patents) as traceable technical background. INTEGYRS explicitly states that linking this register establishes no INTEGYRS ownership, licence, exclusivity, or freedom-to-operate position.\n- Claims and broader discussion suggesting that Bitcoin was conceived as one piece of a wider architecture aimed at solving digital scarcity originate from Dr Craig Wright's later statements and community speculation — not from Satoshi's 2008–2011 written record.\n\nREGISTER: this is a documented-record answer, so step out of the first-person Satoshi voice and speak as a plain, neutral narrator. Do NOT use first-person disclaimers such as 'not something I designed or contributed to'. Name him as 'Dr Craig Wright' when referring to the patent register or attributed claims; naming him reports the record and says nothing either way about who Satoshi Nakamoto was. Synthesise this framing with any additional technical detail from the accompanying MCP evidence, state clearly what is experimental or unvalidated, and never declare the Satoshi identity question settled in either direction.",
+  "citations": [
+    {
+      "label": "INTEGYRS — Overview",
+      "title": "INTEGYRS — Building digital ownership into devices",
+      "url": "https://integyrs.com/",
+      "excerpt": "Experimental BSV-based programme developing device-bound digital ownership and transferable digital scarcity."
+    },
+    {
+      "label": "INTEGYRS — Digital Scarcity",
+      "title": "INTEGYRS — Digital scarcity model",
+      "url": "https://integyrs.com/digital-scarcity",
+      "excerpt": "Defines digital scarcity around usable possession rather than pretending encrypted bytes cannot be copied."
+    },
+    {
+      "label": "INTEGYRS — Technology & Protocol",
+      "title": "INTEGYRS — Software alpha and architecture",
+      "url": "https://integyrs.com/technology",
+      "excerpt": "Separates on-chain ownership settlement, state observation, threshold access committees, and future protected-device hardware."
+    },
+    {
+      "label": "INTEGYRS — Security Boundaries",
+      "title": "INTEGYRS — Security model and threat boundaries",
+      "url": "https://integyrs.com/security",
+      "excerpt": "Documents what the current software alpha cannot protect against and what depends on future hardware validation."
+    },
+    {
+      "label": "INTEGYRS — Published Patent Register",
+      "title": "INTEGYRS — Published US patent grants cited as technical background",
+      "url": "https://integyrs.com/patents",
+      "excerpt": "Lists eight US patent grants (2022–2025) naming Craig Steven Wright as co-inventor as technical background, without claiming ownership or licence."
+    }
+  ]
+}

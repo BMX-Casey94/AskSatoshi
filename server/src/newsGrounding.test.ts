@@ -34,6 +34,12 @@ describe('withNewsEvidence', () => {
     expect(r.usedNews).toBe(false);
   });
 
+  it('leaves BRC catalogue questions untouched so news does not pollute spec recency', () => {
+    const r = withNewsEvidence(base, "What's the most recent BRC?", undefined, stub([hit()]));
+    expect(r.usedNews).toBe(false);
+    expect(r.grounding).toBe(base);
+  });
+
   it('is a no-op when the news index is absent or finds nothing', () => {
     const q = 'What is the latest BSV partnership news?';
     expect(withNewsEvidence(base, q, undefined, null).usedNews).toBe(false);

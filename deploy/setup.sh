@@ -86,9 +86,11 @@ chown -R "$APP_USER":"$APP_USER" "$APP_DIR"
 log "Installing dependencies exactly as locked (npm ci, workspaces)…"
 # npm ci installs precisely what package-lock.json pins (including bsv-aio-mcp) and
 # never rewrites the lockfile, so a deploy cannot drift to a different knowledge snapshot.
-sudo -u "$APP_USER" bash -lc "cd '$APP_DIR' && npm ci"
+# Force IPv4-first DNS and a bounded fetch timeout so npm ci never stalls silently on
+# hosts with broken IPv6 routes to registry.npmjs.org.
+sudo -Hu "$APP_USER" bash -lc "cd '$APP_DIR' && NODE_OPTIONS=--dns-result-order=ipv4first npm ci --fetch-timeout=60000 --fetch-retries=2"
 log "Building server + client…"
-sudo -u "$APP_USER" bash -lc "cd '$APP_DIR' && npm run build"
+sudo -Hu "$APP_USER" bash -lc "cd '$APP_DIR' && npm run build"
 
 # The MCP child needs the bsv-aio-mcp server build. Verify it landed (a clean Linux
 # install pulls the complete tarball; this catches a partial/hoisted copy).

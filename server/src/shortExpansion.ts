@@ -17,7 +17,8 @@ import { isBareOffTopicShape } from './bareInput.js';
 import { AnswerCache } from './cache.js';
 import { looksLikeAppDirectoryQuestion } from './bsvRadar.js';
 import { looksLikeNewsQuestion } from './coingeekNews.js';
-import { isIdentityQuestion, isTimecoinQuestion } from './curatedReference.js';
+import { isBrcCatalogueQuestion } from './brcCatalogue.js';
+import { isIdentityQuestion, isIntegyrsQuestion, isTimecoinQuestion } from './curatedReference.js';
 import { hasProtocolId, rewriteCacheKey, shouldSkipRewrite } from './queryUnderstanding.js';
 import { contentTokens, isNamedSpecLookup } from './retrievalShape.js';
 
@@ -80,7 +81,7 @@ export function shouldRequestShortExpansion(question: string): boolean {
   if (!q) return false;
   if (shouldSkipRewrite(q)) return false;
   if (hasProtocolId(q) || isNamedSpecLookup(q)) return false;
-  if (isTimecoinQuestion(q) || isIdentityQuestion(q)) return false;
+  if (isTimecoinQuestion(q) || isIntegyrsQuestion(q) || isBrcCatalogueQuestion(q) || isIdentityQuestion(q)) return false;
   if (looksLikeNewsQuestion(q) || looksLikeAppDirectoryQuestion(q)) return false;
   if (isBareOffTopicShape(q) && !isSpacedOpcode(q)) return false;
   const count = contentTokens(q).length;

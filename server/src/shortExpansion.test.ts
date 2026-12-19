@@ -76,6 +76,7 @@ describe('shouldRequestShortExpansion', () => {
     ).toBe(false);
     expect(shouldRequestShortExpansion('What is BRC-100?')).toBe(false);
     expect(shouldRequestShortExpansion('What is timecoin?')).toBe(false);
+    expect(shouldRequestShortExpansion('What is Integyrs?')).toBe(false);
     expect(shouldRequestShortExpansion('What is HandCash launching?')).toBe(false);
     expect(shouldRequestShortExpansion('List BSV apps')).toBe(false);
     expect(shouldRequestShortExpansion('thanks')).toBe(false);

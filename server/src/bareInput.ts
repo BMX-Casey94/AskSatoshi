@@ -15,6 +15,7 @@
 import {
   isIdentityQuestion,
   isImplementationQuestion,
+  isIntegyrsQuestion,
   isScalingQuestion,
   isTimecoinQuestion,
 } from './curatedReference.js';
@@ -105,6 +106,7 @@ function retrieverKnowsSubject(text: string): boolean {
 export function isRecognisedBitcoinFragment(text: string): boolean {
   if (hasProtocolId(text)) return true;
   if (isTimecoinQuestion(text)) return true;
+  if (isIntegyrsQuestion(text)) return true;
   if (isScalingQuestion(text)) return true;
   if (isIdentityQuestion(text)) return true;
   if (isImplementationQuestion(text)) return true;

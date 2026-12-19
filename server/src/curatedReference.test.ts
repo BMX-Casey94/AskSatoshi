@@ -10,6 +10,7 @@ import {
   isDepartureQuestion,
   isIdentityQuestion,
   isImplementationQuestion,
+  isIntegyrsQuestion,
   isScalingQuestion,
   isTimecoinQuestion,
   loadCuratedReference,
@@ -453,6 +454,82 @@ describe('groundQuestion departure record', () => {
 
   it('leaves an unrelated question alone when a departure record is loaded', async () => {
     const curated = new CuratedReference([], null, null, null, DEPARTURE);
+    const g = await groundQuestion('zxqwv unrelated gibberish', { mcp: thinMcp(), corpus: null, curated });
+    expect(g.mode).toBe('none');
+    expect(g.evidenceText).toBe('');
+  });
+});
+
+describe('isIntegyrsQuestion', () => {
+  it('matches INTEGYRS queries without false positives on integer/integrity', () => {
+    expect(isIntegyrsQuestion('What can you tell me about Integyrs?')).toBe(true);
+    expect(isIntegyrsQuestion('How does INTEGYRS work?')).toBe(true);
+    expect(isIntegyrsQuestion('Integyrs')).toBe(true);
+    expect(isIntegyrsQuestion('What is Integyrs\'s digital scarcity model?')).toBe(true);
+    expect(isIntegyrsQuestion('How are integers encoded in Script?')).toBe(false);
+    expect(isIntegyrsQuestion('How does Merkle tree integrity work?')).toBe(false);
+  });
+});
+
+describe('shipped integyrs record', () => {
+  const file = join(dirname(fileURLToPath(import.meta.url)), '..', 'data', 'integyrs-record.json');
+  const rec = JSON.parse(readFileSync(file, 'utf8')) as ScalingRecord;
+
+  it('loads from the default data directory', () => {
+    const curated = loadCuratedReference();
+    expect(curated?.integyrs?.evidenceText.startsWith('INTEGYRS — DOCUMENTED RECORD AND ATTRIBUTED CONTEXT')).toBe(
+      true,
+    );
+  });
+
+  it('loads from the sixth path argument alone', () => {
+    const curated = loadCuratedReference(undefined, undefined, undefined, undefined, undefined, file);
+    expect(curated?.integyrs?.evidenceText).toContain('usable possession');
+    expect(curated?.timecoin).toBeNull();
+    expect(curated?.departure).toBeNull();
+  });
+
+  it('frames Bitcoin as one component, attributes patents/claims to Dr Craig Wright, and cites integyrs.com', () => {
+    expect(rec.evidenceText).toContain('Dr Craig Wright');
+    expect(rec.evidenceText).toContain('one component');
+    expect(rec.evidenceText).toContain('2008–2011 written record');
+    expect(rec.citations.length).toBeGreaterThanOrEqual(4);
+    for (const c of rec.citations) expect(c.url).toMatch(/^https:\/\/integyrs\.com/);
+  });
+});
+
+describe('groundQuestion integyrs record', () => {
+  const INTEGYRS: ScalingRecord = {
+    evidenceText: 'INTEGYRS — DOCUMENTED RECORD AND ATTRIBUTED CONTEXT: device-bound digital ownership.',
+    citations: [
+      {
+        label: 'INTEGYRS',
+        url: 'https://integyrs.com/',
+        excerpt: 'Building digital ownership into devices.',
+      },
+    ],
+  };
+
+  it('prepends the INTEGYRS record, including when the question also mentions Satoshi or Craig Wright', async () => {
+    const curated = new CuratedReference(
+      [ENTRY({ id: 'id1', title: 'Identity entry', text: 'Third-party testimony.', pin: true })],
+      null,
+      null,
+      null,
+      null,
+      INTEGYRS,
+    );
+    const g = await groundQuestion('Did Satoshi design Integyrs or is it linked to Craig Wright?', {
+      mcp: thinMcp(),
+      corpus: null,
+      curated,
+    });
+    expect(g.evidenceText.startsWith('INTEGYRS — DOCUMENTED RECORD AND ATTRIBUTED CONTEXT')).toBe(true);
+    expect(g.citations.some((c) => c.url === 'https://integyrs.com/')).toBe(true);
+  });
+
+  it('leaves unrelated questions alone when an INTEGYRS record is loaded', async () => {
+    const curated = new CuratedReference([], null, null, null, null, INTEGYRS);
     const g = await groundQuestion('zxqwv unrelated gibberish', { mcp: thinMcp(), corpus: null, curated });
     expect(g.mode).toBe('none');
     expect(g.evidenceText).toBe('');

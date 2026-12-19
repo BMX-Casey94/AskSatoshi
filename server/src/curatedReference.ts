@@ -117,6 +117,13 @@ export function isTimecoinQuestion(q: string): boolean {
   return TIMECOIN_TERM.test(q);
 }
 
+/** INTEGYRS questions (device-bound digital ownership / transferable digital scarcity). */
+const INTEGYRS_TERM = /\bintegyrs?\b/i;
+
+export function isIntegyrsQuestion(q: string): boolean {
+  return INTEGYRS_TERM.test(q);
+}
+
 /**
  * Why Satoshi, or "you" in this voice, stopped, left, or handed the work on.
  * "Leave" alone is not enough: "leave the block size" is a protocol question.
@@ -204,6 +211,7 @@ export class CuratedReference {
   readonly implementation: ImplementationRecord | null;
   readonly timecoin: ScalingRecord | null;
   readonly departure: ScalingRecord | null;
+  readonly integyrs: ScalingRecord | null;
 
   constructor(
     entries: DossierEntry[],
@@ -211,6 +219,7 @@ export class CuratedReference {
     implementation: ImplementationRecord | null = null,
     timecoin: ScalingRecord | null = null,
     departure: ScalingRecord | null = null,
+    integyrs: ScalingRecord | null = null,
   ) {
     this.all = entries;
     this.pinned = entries.filter((e) => e.pin);
@@ -218,6 +227,7 @@ export class CuratedReference {
     this.implementation = implementation;
     this.timecoin = timecoin;
     this.departure = departure;
+    this.integyrs = integyrs;
     this.mini = new MiniSearch<DossierEntry>({
       fields: ['title', 'text', 'category'],
       storeFields: ['id', 'category', 'title', 'date', 'url', 'text', 'pin'],
@@ -339,16 +349,19 @@ export function loadCuratedReference(
   implementationPath?: string,
   timecoinPath?: string,
   departurePath?: string,
+  integyrsPath?: string,
 ): CuratedReference | null {
   let entries: DossierEntry[] = [];
   let scaling: ScalingRecord | null = null;
   let implementation: ImplementationRecord | null = null;
   let timecoin: ScalingRecord | null = null;
   let departure: ScalingRecord | null = null;
+  let integyrs: ScalingRecord | null = null;
 
-  if (dossierPath || scalingPath || implementationPath || timecoinPath || departurePath) {
+  if (dossierPath || scalingPath || implementationPath || timecoinPath || departurePath || integyrsPath) {
     if (timecoinPath) timecoin = loadPinnedJson(timecoinPath, 'timecoin record');
     if (departurePath) departure = loadPinnedJson(departurePath, 'departure record');
+    if (integyrsPath) integyrs = loadPinnedJson(integyrsPath, 'integyrs record');
     if (dossierPath && existsSync(dossierPath)) {
       try {
         entries = parseDossier(readFileSync(dossierPath, 'utf8'));
@@ -382,11 +395,14 @@ export function loadCuratedReference(
     const departureFile = join(dataDir, 'departure-record.json');
     departure = loadPinnedJson(departureFile, 'departure record');
     if (!departure) console.warn(`[curated] ${departureFile} not found — departure record disabled.`);
+    const integyrsFile = join(dataDir, 'integyrs-record.json');
+    integyrs = loadPinnedJson(integyrsFile, 'integyrs record');
+    if (!integyrs) console.warn(`[curated] ${integyrsFile} not found — integyrs record disabled.`);
   }
 
-  if (entries.length === 0 && !scaling && !implementation && !timecoin && !departure) return null;
+  if (entries.length === 0 && !scaling && !implementation && !timecoin && !departure && !integyrs) return null;
   console.log(
-    `[curated] loaded ${entries.length} dossier entries${scaling ? ' + scaling record' : ''}${implementation ? ' + implementation record' : ''}${timecoin ? ' + timecoin record' : ''}${departure ? ' + departure record' : ''}`,
+    `[curated] loaded ${entries.length} dossier entries${scaling ? ' + scaling record' : ''}${implementation ? ' + implementation record' : ''}${timecoin ? ' + timecoin record' : ''}${departure ? ' + departure record' : ''}${integyrs ? ' + integyrs record' : ''}`,
   );
-  return new CuratedReference(entries, scaling, implementation, timecoin, departure);
+  return new CuratedReference(entries, scaling, implementation, timecoin, departure, integyrs);
 }

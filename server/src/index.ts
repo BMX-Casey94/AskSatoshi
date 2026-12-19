@@ -34,7 +34,7 @@ import {
 import { bareInputClarification, isBareOffTopicShape } from './bareInput.js';
 import { deriveFollowUps } from './followUps.js';
 import { runChain, type ChainRequest } from './llm.js';
-import { McpBridge } from './mcp.js';
+import { latestSnapshotDate, McpBridge } from './mcp.js';
 import {
   configuredTiers,
   eligibleTiers,
@@ -206,11 +206,13 @@ function serviceStatus() {
   const ids = configuredTiers(keys).map((t) => t.id);
   const st = breaker.status(ids);
   // "Sources last refreshed" is the newest of the pinned snapshots (Satoshi corpus,
-  // CoinGeek news, BSV Radar directory) — any refresh counts, so the stamp never lags one of them.
-  const corpusUpdated = [corpusUpdatedAt(), newsFetchedAt(), directoryFetchedAt()]
-    .filter((v): v is string => Boolean(v))
-    .sort()
-    .at(-1);
+  // CoinGeek news, BSV Radar directory, BSV-AIO-MCP) — any refresh counts, so the stamp never lags one of them.
+  const corpusUpdated = latestSnapshotDate([
+    corpusUpdatedAt(),
+    newsFetchedAt(),
+    directoryFetchedAt(),
+    mcp.snapshot?.fetchedAt,
+  ]);
   return corpusUpdated ? { ...st, sleepLines: SLEEP_LINES, corpusUpdated } : { ...st, sleepLines: SLEEP_LINES };
 }
 

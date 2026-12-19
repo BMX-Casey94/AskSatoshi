@@ -88,6 +88,22 @@ export interface McpSnapshot {
 
 const asString = (v: unknown): string | null => (typeof v === 'string' && v ? v : null);
 
+const ISO_DATE_PREFIX = /^\d{4}-\d{2}-\d{2}/;
+
+/**
+ * Returns the newest ISO date/timestamp across pinned snapshot sources (Satoshi corpus,
+ * CoinGeek news, BSV Radar directory, and BSV-AIO-MCP). Non-ISO / empty values are ignored
+ * so a malformed string can never out-sort a valid calendar date.
+ */
+export function latestSnapshotDate(values: ReadonlyArray<string | null | undefined>): string | undefined {
+  const valid = values.filter((v): v is string => typeof v === 'string' && ISO_DATE_PREFIX.test(v.trim()));
+  if (valid.length === 0) return undefined;
+  return valid
+    .map((v) => v.trim())
+    .sort((a, b) => a.slice(0, 10).localeCompare(b.slice(0, 10)) || a.localeCompare(b))
+    .at(-1);
+}
+
 /** Defensive parse of a get_index_status payload; unknown shapes yield nulls, never throw. */
 export function parseIndexStatus(raw: unknown, version: string | null): McpSnapshot {
   const o = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>;

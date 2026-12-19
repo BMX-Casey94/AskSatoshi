@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseIndexStatus } from './mcp.js';
+import { latestSnapshotDate, parseIndexStatus } from './mcp.js';
 
 describe('parseIndexStatus', () => {
   it('reads the snapshot fields from a get_index_status payload', () => {
@@ -36,5 +36,25 @@ describe('parseIndexStatus', () => {
     expect(parseIndexStatus(undefined, null)).toEqual(empty);
     expect(parseIndexStatus('nope', null)).toEqual(empty);
     expect(parseIndexStatus({ counts: 'x', brc_revision: 5 }, null)).toEqual(empty);
+  });
+});
+
+describe('latestSnapshotDate', () => {
+  it('picks the newest date across corpus timestamps and the MCP YYYY-MM-DD pin', () => {
+    expect(
+      latestSnapshotDate([
+        '2026-10-28T15:20:54.914Z',
+        '2026-10-28T15:24:10.575Z',
+        '2026-10-28T16:34:42.721Z',
+        '2026-12-19',
+      ]),
+    ).toBe('2026-12-19');
+  });
+
+  it('ignores missing or malformed values without letting junk out-sort ISO dates', () => {
+    expect(latestSnapshotDate([undefined, null, 'unknown', '2026-10-28T16:34:42.721Z'])).toBe(
+      '2026-10-28T16:34:42.721Z',
+    );
+    expect(latestSnapshotDate([undefined, null, 'nope'])).toBeUndefined();
   });
 });

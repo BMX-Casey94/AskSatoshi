@@ -83,8 +83,10 @@ fi
 # Ensure the app user owns the tree regardless of how the code arrived (git clone as
 # root, or scp) — otherwise the build below cannot write node_modules/dist.
 chown -R "$APP_USER":"$APP_USER" "$APP_DIR"
-log "Installing dependencies (npm workspaces)…"
-sudo -u "$APP_USER" bash -lc "cd '$APP_DIR' && npm install"
+log "Installing dependencies exactly as locked (npm ci, workspaces)…"
+# npm ci installs precisely what package-lock.json pins (including bsv-aio-mcp) and
+# never rewrites the lockfile, so a deploy cannot drift to a different knowledge snapshot.
+sudo -u "$APP_USER" bash -lc "cd '$APP_DIR' && npm ci"
 log "Building server + client…"
 sudo -u "$APP_USER" bash -lc "cd '$APP_DIR' && npm run build"
 
@@ -150,6 +152,6 @@ fi
 
 log "Done. Status:"
 systemctl --no-pager --full status "$SERVICE_NAME" | sed -n '1,12p' || true
-log "Health check (expect mcp:true once the child has built its index):"
+log "Health check (expect mcp:true once the child has built its index, and mcpSnapshot.version to match package-lock.json):"
 log "  curl -s http://127.0.0.1:8787/api/health"
 log "Logs:  journalctl -u $SERVICE_NAME -f"

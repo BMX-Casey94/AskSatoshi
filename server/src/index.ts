@@ -222,6 +222,8 @@ app.get('/api/health', (_req, res) => {
   res.json({
     ok: true,
     mcp: mcp.connected,
+    // Which knowledge package and snapshot is live (null while the child is down).
+    mcpSnapshot: mcp.snapshot,
     corpus: corpus !== null,
     curated: curated !== null,
     // Diagnostic only — helps explain a down MCP on serverless without leaking internals.

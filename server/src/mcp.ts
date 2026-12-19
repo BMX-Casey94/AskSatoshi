@@ -72,8 +72,39 @@ export function pickQuestionArg(schema: ToolSchema | undefined): string {
   return firstString ?? 'query';
 }
 
+/** Which knowledge snapshot the running MCP child is serving. */
+export interface McpSnapshot {
+  /** Package version the child reports in its initialize handshake. */
+  version: string | null;
+  status: string | null;
+  /** BRC catalogue commit the index was built from. */
+  brcRevision: string | null;
+  /** Date the snapshot was pinned (ISO date). */
+  fetchedAt: string | null;
+  brcs: number | null;
+  /** Hash of the pinned snapshot set. */
+  sha: string | null;
+}
+
+const asString = (v: unknown): string | null => (typeof v === 'string' && v ? v : null);
+
+/** Defensive parse of a get_index_status payload; unknown shapes yield nulls, never throw. */
+export function parseIndexStatus(raw: unknown, version: string | null): McpSnapshot {
+  const o = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>;
+  const counts = (o.counts && typeof o.counts === 'object' ? o.counts : {}) as Record<string, unknown>;
+  return {
+    version,
+    status: asString(o.status),
+    brcRevision: asString(o.brc_revision),
+    fetchedAt: asString(o.fetched_at),
+    brcs: typeof counts.brcs === 'number' ? counts.brcs : null,
+    sha: asString(o.sha),
+  };
+}
+
 export class McpBridge {
   private client: Client | null = null;
+  private snapshotInfo: McpSnapshot | null = null;
   private transport: StdioClientTransport | null = null;
   private questionArg = 'query';
   private reconnectTimer: NodeJS.Timeout | null = null;
@@ -82,6 +113,11 @@ export class McpBridge {
 
   get connected(): boolean {
     return this.client !== null;
+  }
+
+  /** Snapshot the connected child is serving (null until connected). For /api/health. */
+  get snapshot(): McpSnapshot | null {
+    return this.client ? this.snapshotInfo : null;
   }
 
   /** Last connection failure, for the /api/health diagnostic. */
@@ -158,8 +194,41 @@ export class McpBridge {
     }
     this.questionArg = pickQuestionArg(investigate.inputSchema as ToolSchema);
 
+    // Record which package version and snapshot we are actually serving, so a stale
+    // install or index is visible on /api/health and in the journal. Best-effort: an
+    // older child without get_index_status simply reports nulls.
+    const version = asString(client.getServerVersion()?.version);
+    let status: unknown;
+    if (tools.some((t) => t.name === 'get_index_status')) {
+      status = await this.statusFrom(client);
+    }
+    this.snapshotInfo = parseIndexStatus(status, version);
+    const s = this.snapshotInfo;
+    console.info(
+      `[mcp] connected: bsv-aio-mcp ${s.version ?? 'unknown'}, snapshot ${s.fetchedAt ?? 'unknown'}, ` +
+        `BRC revision ${s.brcRevision?.slice(0, 7) ?? 'unknown'}, ${s.brcs ?? '?'} BRCs, status ${s.status ?? 'unknown'}`,
+    );
+
     this.transport = transport;
     this.client = client;
+  }
+
+  private async statusFrom(client: Client): Promise<unknown> {
+    try {
+      const result = await client.callTool({ name: 'get_index_status', arguments: {} }, undefined, {
+        timeout: 5_000,
+      });
+      const content: unknown = (result as { content?: unknown }).content;
+      const text = (Array.isArray(content) ? content : [])
+        .filter((c): c is { type: 'text'; text: string } =>
+          typeof c === 'object' && c !== null && (c as { type?: unknown }).type === 'text',
+        )
+        .map((c) => c.text)
+        .join('\n');
+      return JSON.parse(text);
+    } catch {
+      return undefined;
+    }
   }
 
   /** Query the pinned snapshot. Throws Error('MCP_UNAVAILABLE') when the child is down. */

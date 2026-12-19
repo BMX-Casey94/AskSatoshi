@@ -80,7 +80,9 @@ systemctl status ask-satoshi
 
 # MCP child connected? (may take a minute on first boot while the index builds)
 curl -s http://127.0.0.1:8787/api/health
-# → {"ok":true,"mcp":true,"corpus":true,"mcpError":null}
+# → {"ok":true,"mcp":true,"mcpSnapshot":{"version":"1.4.1","status":"ready",
+#    "brcRevision":"…","fetchedAt":"…","brcs":273,"sha":"…"},"corpus":true,…,"mcpError":null}
+# mcpSnapshot.version must equal the bsv-aio-mcp version in package-lock.json.
 
 # Public HTTPS?
 curl -s https://ask-satoshi.example.com/api/health

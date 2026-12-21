@@ -2,14 +2,14 @@
   "pin": {
     "source": "https://bsvradar.com/llms-full.txt",
     "sourceClass": "directory",
-    "fetchedAt": "2026-10-28T16:34:42.721Z",
-    "sourceFileDate": "2026-10-28",
+    "fetchedAt": "2026-12-21T13:00:29.537Z",
+    "sourceFileDate": "2026-12-21",
     "method": "llms-full",
     "counts": {
-      "apps": 181,
+      "apps": 202,
       "categories": 13,
       "blocks": 205,
-      "organisations": 42
+      "organisations": 44
     },
     "caveat": "BSV Radar is a partial, community catalogue; listing is not endorsement; status may be out of date."
   },
@@ -172,6 +172,23 @@
       "firstSeen": "2026-10-28"
     },
     {
+      "id": "sonicstar",
+      "name": "SonicStar",
+      "category": "Collectibles",
+      "summary": "Mint your music on the blockchain",
+      "radarUrl": "https://bsvradar.com/apps/sonicstar",
+      "tags": [
+        "Accepts BSV",
+        "Time-sealing",
+        "BRC-100",
+        "BRC Wallet"
+      ],
+      "url": "https://sonicstar.net",
+      "platform": "Web",
+      "lastUpdated": "2026-04-27",
+      "firstSeen": "2026-10-28"
+    },
+    {
       "id": "mintpage",
       "name": "MintPage",
       "category": "Collectibles",
@@ -236,24 +253,7 @@
       "tags": [],
       "url": "https://copedex.com",
       "platform": "Web",
-      "lastUpdated": "2026-04-27",
-      "firstSeen": "2026-10-28"
-    },
-    {
-      "id": "sonicstar",
-      "name": "SonicStar",
-      "category": "Collectibles",
-      "summary": "Mint your music on the blockchain",
-      "radarUrl": "https://bsvradar.com/apps/sonicstar",
-      "tags": [
-        "Accepts BSV",
-        "Time-sealing",
-        "BRC-100",
-        "BRC Wallet"
-      ],
-      "url": "https://sonicstar.net",
-      "platform": "Web",
-      "lastUpdated": "2026-04-27",
+      "lastUpdated": "2026-12-21",
       "firstSeen": "2026-10-28"
     },
     {
@@ -399,6 +399,20 @@
       "firstSeen": "2026-10-28"
     },
     {
+      "id": "bsv-fundamentals",
+      "name": "BSV Fundamentals",
+      "category": "Education",
+      "summary": "Master BSV from the ground up",
+      "radarUrl": "https://bsvradar.com/apps/bsv-fundamentals",
+      "tags": [
+        "Developer tool"
+      ],
+      "url": "https://utxoengineer.com/course/",
+      "platform": "Web",
+      "lastUpdated": "2026-06-18",
+      "firstSeen": "2026-10-28"
+    },
+    {
       "id": "build-easy-on-bsv",
       "name": "Build Easy on BSV",
       "category": "Education",
@@ -472,7 +486,7 @@
     },
     {
       "id": "blockchain-scaling-data-bsv-btc-eth",
-      "name": "Blockchain Scaling Data: BSV, BTC, ETH,",
+      "name": "BitcoinSV.Guide",
       "category": "Education",
       "summary": "Scaling blockchain data for AI and research",
       "radarUrl": "https://bsvradar.com/apps/blockchain-scaling-data-bsv-btc-eth",
@@ -480,20 +494,6 @@
       "url": "https://BitcoinSv.guide",
       "platform": "Web",
       "lastUpdated": "2026-04-22",
-      "firstSeen": "2026-10-28"
-    },
-    {
-      "id": "bsv-fundamentals",
-      "name": "BSV Fundamentals",
-      "category": "Education",
-      "summary": "Master BSV from the ground up",
-      "radarUrl": "https://bsvradar.com/apps/bsv-fundamentals",
-      "tags": [
-        "Developer tool"
-      ],
-      "url": "https://utxoengineer.com/course/",
-      "platform": "Web",
-      "lastUpdated": "2026-06-18",
       "firstSeen": "2026-10-28"
     },
     {
@@ -608,9 +608,9 @@
     },
     {
       "id": "buy-sell-swap-crypto-instantly",
-      "name": "Buy, Sell & Swap Crypto Instantly",
+      "name": "Onramp Money",
       "category": "Exchanges",
-      "summary": "Trade 480+ cryptos instantly worldwide",
+      "summary": "Buy BSV with local currency or sell it for a fiat payout.",
       "radarUrl": "https://bsvradar.com/apps/buy-sell-swap-crypto-instantly",
       "tags": [
         "Accepts BSV",
@@ -618,7 +618,7 @@
       ],
       "url": "https://onramp.money/",
       "platform": "Web",
-      "lastUpdated": "2026-04-21",
+      "lastUpdated": "2026-12-20",
       "firstSeen": "2026-10-28"
     },
     {
@@ -667,21 +667,6 @@
       "firstSeen": "2026-10-28"
     },
     {
-      "id": "buy-bitcoinsvbsv-with-usdollarusd",
-      "name": "Buy BitcoinSV(BSV) with U.S.Dollar(USD)",
-      "category": "Exchanges",
-      "summary": "Buy BSV with USD, EUR, GBP, etc",
-      "radarUrl": "https://bsvradar.com/apps/buy-bitcoinsvbsv-with-usdollarusd",
-      "tags": [
-        "Accepts BSV",
-        "Sells BSV"
-      ],
-      "url": "https://www.gate.com/crypto/buy-usd-bsv-onramper",
-      "platform": "Web",
-      "lastUpdated": "2026-05-04",
-      "firstSeen": "2026-10-28"
-    },
-    {
       "id": "cexio",
       "name": "cex.io",
       "category": "Exchanges",
@@ -698,17 +683,17 @@
     },
     {
       "id": "exchange-bitcoin-sv-at-the-best-price",
-      "name": "ChangeNow.io",
+      "name": "ChangeNOW",
       "category": "Exchanges",
-      "summary": "Instant BSV exchange at best rates",
+      "summary": "Convert other cryptocurrencies to BSV with ChangeNOW.",
       "radarUrl": "https://bsvradar.com/apps/exchange-bitcoin-sv-at-the-best-price",
       "tags": [
         "Accepts BSV",
         "Sells BSV"
       ],
-      "url": "https://changenow.io/currencies/bitcoin-sv?from=eur&to=bsv&fiatMode=true&amount=100",
+      "url": "https://changenow.io/currencies/bitcoin-sv",
       "platform": "Web",
-      "lastUpdated": "2026-05-20",
+      "lastUpdated": "2026-12-20",
       "firstSeen": "2026-10-28"
     },
     {
@@ -724,6 +709,21 @@
       "url": "https://www.mycoinify.com/trade/?targetPage=buy&defaultCryptoCurrency=BSV",
       "platform": "Web",
       "lastUpdated": "2026-05-02",
+      "firstSeen": "2026-10-28"
+    },
+    {
+      "id": "buy-bitcoinsvbsv-with-usdollarusd",
+      "name": "Gate",
+      "category": "Exchanges",
+      "summary": "Buy and sell Bitcoin SV for USDT on Gate.",
+      "radarUrl": "https://bsvradar.com/apps/buy-bitcoinsvbsv-with-usdollarusd",
+      "tags": [
+        "Accepts BSV",
+        "Sells BSV"
+      ],
+      "url": "https://www.gate.com/trade/BSV_USDT",
+      "platform": "Web",
+      "lastUpdated": "2026-12-20",
       "firstSeen": "2026-10-28"
     },
     {
@@ -757,6 +757,118 @@
       "firstSeen": "2026-10-28"
     },
     {
+      "id": "bitget",
+      "name": "Bitget",
+      "category": "Exchanges",
+      "summary": "Trade the BSV/USDT spot pair on Bitget.",
+      "radarUrl": "https://bsvradar.com/apps/bitget",
+      "tags": [
+        "Sells BSV"
+      ],
+      "url": "https://www.bitget.com/spot/BSVUSDT",
+      "platform": "Web",
+      "lastUpdated": "2026-12-20",
+      "firstSeen": "2026-12-21"
+    },
+    {
+      "id": "bithumb",
+      "name": "Bithumb",
+      "category": "Exchanges",
+      "summary": "Buy and sell BSV in South Korean won on Bithumb.",
+      "radarUrl": "https://bsvradar.com/apps/bithumb",
+      "tags": [
+        "Sells BSV"
+      ],
+      "url": "https://www.bithumb.com/trade/order/BSV_KRW",
+      "platform": "Web",
+      "lastUpdated": "2026-12-20",
+      "firstSeen": "2026-12-21"
+    },
+    {
+      "id": "blofin",
+      "name": "BloFin",
+      "category": "Exchanges",
+      "summary": "Trade Bitcoin SV against USDT on BloFin.",
+      "radarUrl": "https://bsvradar.com/apps/blofin",
+      "tags": [
+        "Sells BSV"
+      ],
+      "url": "https://blofin.com/trade/en/spot/BSV-USDT",
+      "platform": "Web",
+      "lastUpdated": "2026-12-20",
+      "firstSeen": "2026-12-21"
+    },
+    {
+      "id": "changehero",
+      "name": "ChangeHero",
+      "category": "Exchanges",
+      "summary": "Exchange crypto for Bitcoin SV sent to your wallet.",
+      "radarUrl": "https://bsvradar.com/apps/changehero",
+      "tags": [
+        "Sells BSV"
+      ],
+      "url": "https://changehero.io/coins/bsv",
+      "platform": "Web",
+      "lastUpdated": "2026-12-20",
+      "firstSeen": "2026-12-21"
+    },
+    {
+      "id": "changelly",
+      "name": "Changelly",
+      "category": "Exchanges",
+      "summary": "Swap other cryptocurrencies for BSV with Changelly.",
+      "radarUrl": "https://bsvradar.com/apps/changelly",
+      "tags": [
+        "Sells BSV"
+      ],
+      "url": "https://changelly.com/exchange/bsv",
+      "platform": "Web",
+      "lastUpdated": "2026-12-20",
+      "firstSeen": "2026-12-21"
+    },
+    {
+      "id": "htx",
+      "name": "HTX",
+      "category": "Exchanges",
+      "summary": "Trade Bitcoin SV against USDT on HTX.",
+      "radarUrl": "https://bsvradar.com/apps/htx",
+      "tags": [
+        "Sells BSV"
+      ],
+      "url": "https://www.htx.com/trade/bsv_usdt/",
+      "platform": "Web",
+      "lastUpdated": "2026-12-20",
+      "firstSeen": "2026-12-21"
+    },
+    {
+      "id": "kucoin",
+      "name": "KuCoin",
+      "category": "Exchanges",
+      "summary": "Buy or sell BSV on KuCoin’s USDT market.",
+      "radarUrl": "https://bsvradar.com/apps/kucoin",
+      "tags": [
+        "Sells BSV"
+      ],
+      "url": "https://www.kucoin.com/trade/BSV-USDT",
+      "platform": "Web",
+      "lastUpdated": "2026-12-20",
+      "firstSeen": "2026-12-21"
+    },
+    {
+      "id": "mexc",
+      "name": "MEXC",
+      "category": "Exchanges",
+      "summary": "Buy BSV with USDT or sell it on MEXC.",
+      "radarUrl": "https://bsvradar.com/apps/mexc",
+      "tags": [
+        "Sells BSV"
+      ],
+      "url": "https://www.mexc.com/exchange/BSV_USDT",
+      "platform": "Web",
+      "lastUpdated": "2026-12-20",
+      "firstSeen": "2026-12-21"
+    },
+    {
       "id": "onramper",
       "name": "Onramper",
       "category": "Exchanges",
@@ -770,6 +882,48 @@
       "platform": "Web",
       "lastUpdated": "2026-05-04",
       "firstSeen": "2026-10-28"
+    },
+    {
+      "id": "simpleswap",
+      "name": "SimpleSwap",
+      "category": "Exchanges",
+      "summary": "Swap crypto for BSV using a Bitcoin SV address.",
+      "radarUrl": "https://bsvradar.com/apps/simpleswap",
+      "tags": [
+        "Sells BSV"
+      ],
+      "url": "https://simpleswap.io/coins/bsv",
+      "platform": "Web",
+      "lastUpdated": "2026-12-20",
+      "firstSeen": "2026-12-21"
+    },
+    {
+      "id": "simplex-nuvei",
+      "name": "Simplex (Nuvei)",
+      "category": "Exchanges",
+      "summary": "Buy or sell Bitcoin SV through Simplex partners.",
+      "radarUrl": "https://bsvradar.com/apps/simplex-nuvei",
+      "tags": [
+        "Sells BSV"
+      ],
+      "url": "https://www.simplex.com/",
+      "platform": "Web",
+      "lastUpdated": "2026-12-20",
+      "firstSeen": "2026-12-21"
+    },
+    {
+      "id": "swapspace",
+      "name": "SwapSpace",
+      "category": "Exchanges",
+      "summary": "Compare BSV swap quotes from multiple providers.",
+      "radarUrl": "https://bsvradar.com/apps/swapspace",
+      "tags": [
+        "Sells BSV"
+      ],
+      "url": "https://swapspace.co/exchange/bsv",
+      "platform": "Web",
+      "lastUpdated": "2026-12-20",
+      "firstSeen": "2026-12-21"
     },
     {
       "id": "therealbitcoinfun",
@@ -787,16 +941,46 @@
       "firstSeen": "2026-10-28"
     },
     {
-      "id": "bitchart",
-      "name": "BitChart",
-      "category": "Finance",
-      "summary": "Full price history of the BSV Blockchain.",
-      "radarUrl": "https://bsvradar.com/apps/bitchart",
-      "tags": [],
-      "url": "https://bitchart.org",
+      "id": "upbit",
+      "name": "Upbit",
+      "category": "Exchanges",
+      "summary": "Trade Bitcoin SV for South Korean won on Upbit.",
+      "radarUrl": "https://bsvradar.com/apps/upbit",
+      "tags": [
+        "Sells BSV"
+      ],
+      "url": "https://www.upbit.com/exchange?code=CRIX.UPBIT.KRW-BSV",
       "platform": "Web",
-      "lastUpdated": "2026-05-05",
-      "firstSeen": "2026-10-28"
+      "lastUpdated": "2026-12-20",
+      "firstSeen": "2026-12-21"
+    },
+    {
+      "id": "weex",
+      "name": "WEEX",
+      "category": "Exchanges",
+      "summary": "Buy and sell BSV on the WEEX spot market.",
+      "radarUrl": "https://bsvradar.com/apps/weex",
+      "tags": [
+        "Sells BSV"
+      ],
+      "url": "https://www.weex.com/spot/BSV-USDT",
+      "platform": "Web",
+      "lastUpdated": "2026-12-20",
+      "firstSeen": "2026-12-21"
+    },
+    {
+      "id": "xtcom",
+      "name": "XT.COM",
+      "category": "Exchanges",
+      "summary": "Trade BSV for USDT on XT.COM.",
+      "radarUrl": "https://bsvradar.com/apps/xtcom",
+      "tags": [
+        "Sells BSV"
+      ],
+      "url": "https://www.xt.com/en/trade/bsv_usdt",
+      "platform": "Web",
+      "lastUpdated": "2026-12-20",
+      "firstSeen": "2026-12-21"
     },
     {
       "id": "dxs",
@@ -811,6 +995,18 @@
       "url": "https://dxs.app",
       "platform": "Web",
       "lastUpdated": "2026-04-12",
+      "firstSeen": "2026-10-28"
+    },
+    {
+      "id": "bitchart",
+      "name": "BitChart",
+      "category": "Finance",
+      "summary": "Full price history of the BSV Blockchain.",
+      "radarUrl": "https://bsvradar.com/apps/bitchart",
+      "tags": [],
+      "url": "https://bitchart.org",
+      "platform": "Web",
+      "lastUpdated": "2026-05-05",
       "firstSeen": "2026-10-28"
     },
     {
@@ -1004,20 +1200,6 @@
       "firstSeen": "2026-10-28"
     },
     {
-      "id": "bsv-halloween-memory-game",
-      "name": "BSV Halloween Memory Game",
-      "category": "Gaming",
-      "summary": "Bringing the Women of BSV Halloween NFTs back in memory game form!",
-      "radarUrl": "https://bsvradar.com/apps/bsv-halloween-memory-game",
-      "tags": [
-        "Accepts BSV"
-      ],
-      "url": "https://bsv-halloween-snap-game.replit.app/",
-      "platform": "Web",
-      "lastUpdated": "2026-05-30",
-      "firstSeen": "2026-10-28"
-    },
-    {
       "id": "lil-poker",
       "name": "Lil Poker",
       "category": "Gaming",
@@ -1060,6 +1242,32 @@
       "firstSeen": "2026-10-28"
     },
     {
+      "id": "apu-foxes",
+      "name": "APU Foxes",
+      "category": "Gaming",
+      "summary": "Hand-drawn foxes on BSV. Every one of them is staring at you.",
+      "radarUrl": "https://bsvradar.com/apps/apu-foxes",
+      "tags": [],
+      "url": "https://apufoxes.com/",
+      "platform": "Web",
+      "lastUpdated": "2026-11-09",
+      "firstSeen": "2026-12-21"
+    },
+    {
+      "id": "bsv-halloween-memory-game",
+      "name": "BSV Halloween Memory Game",
+      "category": "Gaming",
+      "summary": "Bringing the Women of BSV Halloween NFTs back in memory game form!",
+      "radarUrl": "https://bsvradar.com/apps/bsv-halloween-memory-game",
+      "tags": [
+        "Accepts BSV"
+      ],
+      "url": "https://bsv-halloween-snap-game.replit.app/",
+      "platform": "Web",
+      "lastUpdated": "2026-05-30",
+      "firstSeen": "2026-10-28"
+    },
+    {
       "id": "coinflip",
       "name": "CoinFlip",
       "category": "Gaming",
@@ -1072,6 +1280,21 @@
       "platform": "Web",
       "lastUpdated": "2026-04-17",
       "firstSeen": "2026-10-28"
+    },
+    {
+      "id": "cooky-clucker",
+      "name": "Cooky Clucker",
+      "category": "Gaming",
+      "summary": "Catch golden eggs, stack boosts with combos and bank your clucks to climb the leaderboard.",
+      "radarUrl": "https://bsvradar.com/apps/cooky-clucker",
+      "tags": [
+        "Accepts BSV",
+        "BRC-100"
+      ],
+      "url": "https://beta.cookieclucker.com/",
+      "platform": "Web",
+      "lastUpdated": "2026-12-21",
+      "firstSeen": "2026-12-21"
     },
     {
       "id": "peerjump",
@@ -1100,6 +1323,34 @@
       "platform": "Web",
       "lastUpdated": "2026-05-15",
       "firstSeen": "2026-10-28"
+    },
+    {
+      "id": "starcanum",
+      "name": "Starcanum",
+      "category": "Gaming",
+      "summary": "Build a tarot deck and win two of three locations in six turns.",
+      "radarUrl": "https://bsvradar.com/apps/starcanum",
+      "tags": [
+        "BRC-100"
+      ],
+      "url": "https://www.starcanum.com/",
+      "platform": "Web",
+      "lastUpdated": "2026-12-20",
+      "firstSeen": "2026-12-21"
+    },
+    {
+      "id": "there-can-be-only-one",
+      "name": "There Can Be Only One",
+      "category": "Gaming",
+      "summary": "Defend your castle from the undead and send mercenaries to break your rival’s walls.",
+      "radarUrl": "https://bsvradar.com/apps/there-can-be-only-one",
+      "tags": [
+        "BRC-100"
+      ],
+      "url": "https://tcboo.vercel.app/",
+      "platform": "Web",
+      "lastUpdated": "2026-12-20",
+      "firstSeen": "2026-12-21"
     },
     {
       "id": "thryll-arcade",
@@ -1142,6 +1393,20 @@
       "platform": "Web",
       "lastUpdated": "2026-05-04",
       "firstSeen": "2026-10-28"
+    },
+    {
+      "id": "deep-dorado",
+      "name": "Deep Dorado",
+      "category": "Gaming",
+      "summary": "Mine alien worlds and race back to defend your dome, solo or in a crew of up to eight.",
+      "radarUrl": "https://bsvradar.com/apps/deep-dorado",
+      "tags": [
+        "BRC-100"
+      ],
+      "url": "https://deepdorado.vercel.app/",
+      "platform": "Web",
+      "lastUpdated": "2026-12-21",
+      "firstSeen": "2026-12-21"
     },
     {
       "id": "grafverse",
@@ -1311,7 +1576,7 @@
     },
     {
       "id": "home",
-      "name": "Home",
+      "name": "Qart",
       "category": "Marketplaces",
       "summary": "Buy and sell directly with neighbors",
       "radarUrl": "https://bsvradar.com/apps/home",
@@ -1783,6 +2048,21 @@
       "firstSeen": "2026-10-28"
     },
     {
+      "id": "moneo",
+      "name": "Moneo",
+      "category": "Productivity",
+      "summary": "AI API keys for agents, bots, and applications access with BSV payments.",
+      "radarUrl": "https://bsvradar.com/apps/moneo",
+      "tags": [
+        "Accepts BSV",
+        "Professional"
+      ],
+      "url": "https://moneo.one",
+      "platform": "Web",
+      "lastUpdated": "2026-12-09",
+      "firstSeen": "2026-12-21"
+    },
+    {
       "id": "rapid-reader",
       "name": "Rapid Reader",
       "category": "Productivity",
@@ -1806,20 +2086,6 @@
       "url": "https://21e8.com",
       "platform": "Web",
       "lastUpdated": "2026-05-05",
-      "firstSeen": "2026-10-28"
-    },
-    {
-      "id": "anvilcast",
-      "name": "AnvilCast",
-      "category": "Productivity",
-      "summary": "Screen sharing with wallet-verified identity — no sign-up, no accounts",
-      "radarUrl": "https://bsvradar.com/apps/anvilcast",
-      "tags": [
-        "BRC-100"
-      ],
-      "url": "https://anvil.sendbsv.com/cast/",
-      "platform": "Web",
-      "lastUpdated": "2026-05-30",
       "firstSeen": "2026-10-28"
     },
     {
@@ -1988,6 +2254,20 @@
       "url": "https://todo.metanet.app",
       "platform": "Web",
       "lastUpdated": "2026-05-02",
+      "firstSeen": "2026-10-28"
+    },
+    {
+      "id": "anvilcast",
+      "name": "AnvilCast",
+      "category": "Productivity",
+      "summary": "Screen sharing with wallet-verified identity — no sign-up, no accounts",
+      "radarUrl": "https://bsvradar.com/apps/anvilcast",
+      "tags": [
+        "BRC-100"
+      ],
+      "url": "https://anvil.sendbsv.com/cast/",
+      "platform": "Web",
+      "lastUpdated": "2026-05-30",
       "firstSeen": "2026-10-28"
     },
     {
@@ -2196,6 +2476,23 @@
       "firstSeen": "2026-10-28"
     },
     {
+      "id": "zanaadu",
+      "name": "Zanaadu",
+      "category": "Social",
+      "summary": "Post, upvote, and earn. 100% ownership of your identity and user number, on BSV.",
+      "radarUrl": "https://bsvradar.com/apps/zanaadu",
+      "tags": [
+        "Accepts BSV",
+        "Time-locking",
+        "BRC-100",
+        "BRC Wallet"
+      ],
+      "url": "https://zanaadu.com/",
+      "platform": "Web",
+      "lastUpdated": "2026-12-19",
+      "firstSeen": "2026-12-21"
+    },
+    {
       "id": "moralo",
       "name": "Moralo",
       "category": "Social",
@@ -2328,6 +2625,20 @@
       "url": "https://www.paiybit.com",
       "platform": "Web",
       "lastUpdated": "2026-04-21",
+      "firstSeen": "2026-10-28"
+    },
+    {
+      "id": "simplycash",
+      "name": "Simply Cash",
+      "category": "Wallets",
+      "summary": "iOS and Android BSV wallet with support for sweeping coins and paymail",
+      "radarUrl": "https://bsvradar.com/apps/simplycash",
+      "tags": [
+        "Accepts BSV"
+      ],
+      "url": "https://simply.cash",
+      "platform": "Web",
+      "lastUpdated": "2026-01-16",
       "firstSeen": "2026-10-28"
     },
     {
@@ -2517,20 +2828,6 @@
       "firstSeen": "2026-10-28"
     },
     {
-      "id": "simplycash",
-      "name": "Simply Cash",
-      "category": "Wallets",
-      "summary": "iOS and Android BSV wallet with support for sweeping coins and paymail",
-      "radarUrl": "https://bsvradar.com/apps/simplycash",
-      "tags": [
-        "Accepts BSV"
-      ],
-      "url": "https://simply.cash",
-      "platform": "Web",
-      "lastUpdated": "2026-01-16",
-      "firstSeen": "2026-10-28"
-    },
-    {
       "id": "metanetscape-navigator",
       "name": "MetaNetscape Navigator",
       "category": "Wallets",
@@ -2558,6 +2855,21 @@
       "firstSeen": "2026-10-28"
     },
     {
+      "id": "wwwpaymetoolcom",
+      "name": "Pay Me Tool",
+      "category": "Wallets",
+      "summary": "Paste Pay Me anywhere and get paid.",
+      "radarUrl": "https://bsvradar.com/apps/wwwpaymetoolcom",
+      "tags": [
+        "Accepts BSV",
+        "Professional"
+      ],
+      "url": "https://www.craigs.app/pay-me",
+      "platform": "Web",
+      "lastUpdated": "2026-04-30",
+      "firstSeen": "2026-10-28"
+    },
+    {
       "id": "smart-nfts",
       "name": "SMART NFTs",
       "category": "Wallets",
@@ -2571,21 +2883,6 @@
       "url": "https://smartnfts.com",
       "platform": "Web",
       "lastUpdated": "2026-07-22",
-      "firstSeen": "2026-10-28"
-    },
-    {
-      "id": "wwwpaymetoolcom",
-      "name": "www.paymetool.com",
-      "category": "Wallets",
-      "summary": "Paste Pay Me anywhere and get paid.",
-      "radarUrl": "https://bsvradar.com/apps/wwwpaymetoolcom",
-      "tags": [
-        "Accepts BSV",
-        "Professional"
-      ],
-      "url": "https://www.craigs.app/pay-me",
-      "platform": "Web",
-      "lastUpdated": "2026-04-30",
       "firstSeen": "2026-10-28"
     }
   ],
@@ -5806,6 +6103,12 @@
       "firstSeen": "2026-10-28"
     },
     {
+      "id": "bsv-latinoam-rica",
+      "name": "BSV Latinoamérica",
+      "radarUrl": "https://bsvradar.com/orgs/bsv-latinoam-rica",
+      "firstSeen": "2026-12-21"
+    },
+    {
       "id": "bsv-maps",
       "name": "BSV Maps",
       "radarUrl": "https://bsvradar.com/orgs/bsv-maps",
@@ -5924,6 +6227,12 @@
       "name": "Semantos",
       "radarUrl": "https://bsvradar.com/orgs/semantos",
       "firstSeen": "2026-10-28"
+    },
+    {
+      "id": "thecloudgallery",
+      "name": "The Cloud Gallery",
+      "radarUrl": "https://bsvradar.com/orgs/thecloudgallery",
+      "firstSeen": "2026-12-21"
     },
     {
       "id": "twostack",

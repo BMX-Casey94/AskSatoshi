@@ -204,3 +204,24 @@ export function SpeakerIcon(props: IconProps) {
     </svg>
   );
 }
+
+export function VoiceWaveIcon(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <path d="M3 10v4" />
+      <path d="M7 7v10" />
+      <path d="M12 4v16" />
+      <path d="M17 7v10" />
+      <path d="M21 10v4" />
+    </svg>
+  );
+}
+
+export function SearchIcon(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <circle cx="11" cy="11" r="7" />
+      <path d="m20 20-3.5-3.5" />
+    </svg>
+  );
+}

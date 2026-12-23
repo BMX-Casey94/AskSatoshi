@@ -25,7 +25,7 @@
 
 .voice-nav-btn:hover:not(:disabled) {
   background: var(--hover);
-  border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
+  border-color: var(--text-muted);
 }
 
 .voice-nav-btn:focus-visible {
@@ -150,9 +150,10 @@
 }
 
 .voice-tab[aria-pressed='true'] {
-  background: color-mix(in srgb, var(--accent) 14%, transparent);
-  border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+  background: var(--bg);
+  border-color: var(--border);
   color: var(--text);
+  box-shadow: var(--shadow);
 }
 
 .voice-modal-body {
@@ -177,7 +178,7 @@
   padding: 9px 11px;
   border: 1px solid color-mix(in srgb, var(--accent) 42%, var(--border));
   border-radius: 12px;
-  background: color-mix(in srgb, var(--accent) 10%, var(--bg));
+  background: color-mix(in srgb, var(--accent) 12%, var(--bg));
   font-size: 0.78rem;
   line-height: 1.45;
 }
@@ -203,7 +204,8 @@
 .voice-history-play,
 .voice-history-remove {
   font: inherit;
-  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease,
+    opacity 0.15s ease;
 }
 
 .voice-primary {
@@ -214,17 +216,25 @@
   gap: 6px;
   min-height: 38px;
   padding: 9px 14px;
-  border: 1px solid color-mix(in srgb, var(--accent) 60%, var(--border));
+  border: 1px solid var(--text);
   border-radius: 12px;
-  background: color-mix(in srgb, var(--accent) 16%, var(--bg));
-  color: var(--text);
+  background: var(--text);
+  color: var(--bg);
   font-size: 0.88rem;
-  font-weight: 650;
+  font-weight: 600;
 }
 
 .voice-primary:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--accent) 26%, var(--bg));
-  border-color: var(--accent);
+  opacity: 0.86;
+  background: var(--text);
+  border-color: var(--text);
+}
+
+.voice-primary:disabled {
+  background: var(--hover);
+  border-color: var(--border);
+  color: var(--text-muted);
+  opacity: 0.75;
 }
 
 .voice-secondary {
@@ -290,9 +300,9 @@
   gap: 6px 10px;
   margin-bottom: 10px;
   padding: 8px 10px;
-  border: 1px solid color-mix(in srgb, var(--accent) 38%, var(--border));
+  border: 1px solid var(--border);
   border-radius: 12px;
-  background: color-mix(in srgb, var(--accent) 8%, var(--bg));
+  background: var(--bg-raised);
 }
 
 .voice-provenance-text {
@@ -326,7 +336,7 @@
 
 .voice-provenance-link:hover {
   background: var(--hover);
-  border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+  border-color: var(--text-muted);
 }
 
 .voice-provenance-btn {
@@ -341,7 +351,7 @@
 
 .voice-provenance-btn:hover {
   background: var(--hover);
-  border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+  border-color: var(--text-muted);
 }
 
 .voice-textarea {
@@ -363,10 +373,17 @@
   color: var(--text-muted);
 }
 
-.voice-textarea:focus-visible {
-  outline: 2px solid var(--accent);
+.voice-textarea:focus,
+.voice-quote-input:focus {
+  outline: none;
+  border-color: var(--text-muted);
+}
+
+.voice-textarea:focus-visible,
+.voice-quote-input:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--text) 28%, transparent);
   outline-offset: 1px;
-  border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
+  border-color: var(--text-muted);
 }
 
 .voice-helper {
@@ -389,7 +406,7 @@
 
 .voice-helper-browse:hover {
   background: var(--hover);
-  border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
+  border-color: var(--text-muted);
 }
 
 .voice-metrics {
@@ -435,7 +452,8 @@
   gap: 16px;
   padding: 8px 10px;
   border-radius: 10px;
-  background: color-mix(in srgb, var(--bg-raised) 70%, transparent);
+  background: var(--bg-raised);
+  border: 1px solid color-mix(in srgb, var(--border) 65%, transparent);
 }
 
 .voice-confirm-row dt {
@@ -727,12 +745,6 @@
   color: var(--text-muted);
 }
 
-.voice-quote-input:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 1px;
-  border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
-}
-
 .voice-quote-input::-webkit-search-decoration,
 .voice-quote-input::-webkit-search-cancel-button {
   -webkit-appearance: none;
@@ -786,9 +798,9 @@
 }
 
 .voice-quote-filter[aria-pressed='true'] {
-  border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
-  background: color-mix(in srgb, var(--accent) 14%, transparent);
-  color: var(--text);
+  border-color: var(--text);
+  background: var(--text);
+  color: var(--bg);
 }
 
 .voice-quote-summary {
@@ -814,7 +826,7 @@
   padding: 10px 12px;
   border: 1px solid var(--border);
   border-radius: 14px;
-  background: color-mix(in srgb, var(--bg-raised) 55%, transparent);
+  background: var(--bg);
 }
 
 .voice-quote-card-head {
@@ -827,10 +839,10 @@
 .voice-quote-badge {
   display: inline-block;
   padding: 1px 7px;
-  border: 1px solid color-mix(in srgb, var(--accent) 40%, var(--border));
+  border: 1px solid var(--border);
   border-radius: var(--radius-pill);
-  background: color-mix(in srgb, var(--accent) 10%, transparent);
-  color: var(--text);
+  background: var(--panel);
+  color: var(--text-muted);
   font-size: 0.66rem;
   font-weight: 650;
   letter-spacing: 0.02em;
@@ -915,18 +927,19 @@
 
 .voice-quote-use {
   padding: 5px 11px;
-  border: 1px solid color-mix(in srgb, var(--accent) 55%, var(--border));
+  border: 1px solid var(--border);
   border-radius: var(--radius-pill);
-  background: color-mix(in srgb, var(--accent) 14%, var(--bg));
+  background: var(--bg);
   color: var(--text);
   font-size: 0.76rem;
-  font-weight: 650;
+  font-weight: 600;
   white-space: nowrap;
 }
 
 .voice-quote-use:hover {
-  background: color-mix(in srgb, var(--accent) 24%, var(--bg));
-  border-color: var(--accent);
+  background: var(--text);
+  border-color: var(--text);
+  color: var(--bg);
 }
 
 .voice-quote-more {
@@ -944,7 +957,7 @@
 
 .voice-quote-more:hover:not(:disabled) {
   background: var(--hover);
-  border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+  border-color: var(--text-muted);
 }
 
 /* ---------------------------------------------------------------------------
@@ -974,11 +987,11 @@
   padding: 10px 12px;
   border: 1px solid var(--border);
   border-radius: 14px;
-  background: color-mix(in srgb, var(--bg-raised) 55%, transparent);
+  background: var(--bg);
 }
 
 .voice-history-card[data-open='true'] {
-  border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+  border-color: var(--text-muted);
 }
 
 .voice-history-head {
@@ -1043,7 +1056,7 @@
 
 .voice-history-play:hover {
   background: var(--hover);
-  border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+  border-color: var(--text-muted);
 }
 
 .voice-history-remove {

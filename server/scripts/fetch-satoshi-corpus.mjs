@@ -100,26 +100,55 @@ function htmlToText(text) {
     .trim();
 }
 
-/** Strip quoted parent lines, signatures and mailing-list chrome; keep Satoshi's words. */
+/**
+ * Strip quoted parent lines, signatures and mailing-list chrome; keep Satoshi's words.
+ *
+ * Order matters. The archive encodes quoted parents as `&gt;` in the plain-text bodies
+ * (and as `<br/>`-separated HTML in the forum posts), so the `>` filter can only run
+ * after htmlToText has decoded the entities — filtering the raw text first leaves
+ * `&gt;` lines in place and they decode to `>` afterwards, which is how other people's
+ * words reached the corpus. The dash footer break stays on the raw text: in the forum
+ * posts a `-----` line can be Satoshi's own ASCII table (post 300) or arithmetic
+ * (post 303), and the raw HTML there has no line breaks to match against, so the
+ * mailing-list footer is only ever cut from the plain-text e-mail bodies.
+ */
 function cleanText(text) {
-  const lines = String(text).split('\n');
+  const stripped = stripQuotedReplies(String(text))
+    .replace(/Satoshi Nakamoto\s*(https?:\/\/\S+)?\s*$/m, '')
+    .replace(/The Cryptography Mailing List[\s\S]*$/m, '');
+
   const kept = [];
-  for (const line of lines) {
-    const trimmed = line.trim();
-    if (trimmed.startsWith('>')) continue;
-    if (/^-{5,}/.test(trimmed)) break; // mailing-list footer marker
+  for (const line of stripped.split('\n')) {
+    if (/^-{5,}/.test(line.trim())) break; // mailing-list footer marker
     kept.push(line);
   }
-  return htmlToText(
-    stripQuotedReplies(
-      kept
-        .join('\n')
-        .replace(/Satoshi Nakamoto\s*(https?:\/\/\S+)?\s*$/m, '')
-        .replace(/The Cryptography Mailing List[\s\S]*$/m, '')
-        .replace(/\n{3,}/g, '\n\n')
-        .trim(),
-    ),
-  );
+
+  return htmlToText(kept.join('\n').replace(/\n{3,}/g, '\n\n').trim())
+    .split('\n')
+    .filter((line) => !line.trim().startsWith('>'))
+    .join('\n')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+}
+
+/**
+ * BitcoinTalk "Repost:" entries are copies of another user's post that the archive
+ * files under Satoshi's id. Their bodies open with a `-----` separator and the
+ * original author's name, and often carry a `Posted:<weekday>` stamp — multi-author
+ * markers that Satoshi never writes. `satoshi_id` alone is not enough: post 11 is his
+ * genuine reply to one of these threads and must stay.
+ */
+const REPOST_EXCLUDED_IDS = new Set([6, 7, 10, 12]);
+const REPOST_DELIMITER = /^-{4,}/m;
+const REPOST_POSTED_STAMP = /Posted:\s*(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)/;
+
+function isRepostedOtherAuthorsPost(post, source) {
+  if (source !== 'bitcointalk') return false;
+  if (REPOST_EXCLUDED_IDS.has(Number(post.satoshi_id))) return true;
+  if (!/^Repost:/i.test(String(post.subject ?? ''))) return false;
+  // Forum bodies separate lines with <br/>, so normalise before testing line starts.
+  const body = String(post.text ?? '').replace(/<br\s*\/?>/gi, '\n');
+  return REPOST_DELIMITER.test(body) || REPOST_POSTED_STAMP.test(body);
 }
 
 function postSource(url) {
@@ -162,9 +191,10 @@ async function main() {
 
   for (const p of posts) {
     if (p.satoshi_id === undefined || p.satoshi_id === null) continue;
+    const source = postSource(String(p.url ?? ''));
+    if (isRepostedOtherAuthorsPost(p, source)) continue;
     const text = cleanText(p.text);
     if (text.length < 40) continue;
-    const source = postSource(String(p.url ?? ''));
     documents.push({
       id: `post-${source ?? 'unknown'}-${p.satoshi_id}`,
       kind: 'post',

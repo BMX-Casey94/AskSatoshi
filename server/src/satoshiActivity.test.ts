@@ -76,9 +76,9 @@ describe('getSatoshiActivity', () => {
 
     expect(again).toBe(activity);
     expect(activity.total).toBe(activity.byKind.emails + activity.byKind.posts);
-    expect(activity.byKind.emails).toBe(213);
-    expect(activity.byKind.posts).toBe(532);
-    expect(activity.points).toHaveLength(745);
+    expect(activity.byKind.emails).toBe(209);
+    expect(activity.byKind.posts).toBe(528);
+    expect(activity.points).toHaveLength(737);
     expect(activity.points.every((p) => p.kind === 'email' || p.kind === 'post')).toBe(true);
     expect(activity.points.some((p) => (p as { kind: string }).kind === 'quote')).toBe(false);
 
@@ -95,8 +95,8 @@ describe('getSatoshiActivity', () => {
     expect(legacy.total).toBe(satoshi!.total);
     expect(legacy.byKind).toEqual(satoshi!.byKind);
     expect(legacy.points).toBe(satoshi!.points);
-    expect(legacy.total).toBe(745);
-    expect(legacy.byKind).toEqual({ emails: 213, posts: 532 });
+    expect(legacy.total).toBe(737);
+    expect(legacy.byKind).toEqual({ emails: 209, posts: 528 });
   });
 });
 
@@ -116,9 +116,9 @@ describe('getActivity', () => {
   it('reports the correct counts for each subject', () => {
     const byId = Object.fromEntries(getActivity().subjects.map((s) => [s.id, s]));
 
-    expect(byId.satoshi!.total).toBe(745);
-    expect(byId.satoshi!.byKind).toEqual({ emails: 213, posts: 532 });
-    expect(byId.satoshi!.points).toHaveLength(745);
+    expect(byId.satoshi!.total).toBe(737);
+    expect(byId.satoshi!.byKind).toEqual({ emails: 209, posts: 528 });
+    expect(byId.satoshi!.points).toHaveLength(737);
 
     expect(byId.wright!.total).toBe(456);
     expect(byId.wright!.byKind).toEqual({ emails: 5, posts: 451 });

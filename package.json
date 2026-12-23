@@ -18,6 +18,7 @@
     "test": "npm --prefix server run test",
     "typecheck": "npm --prefix server run typecheck && npm --prefix client run typecheck",
     "fetch-corpus": "npm --prefix server run fetch-corpus",
+    "fetch-whitepaper": "npm --prefix server run fetch-whitepaper",
     "fetch-bsvradar": "npm --prefix server run fetch-bsvradar"
   },
   "dependencies": {

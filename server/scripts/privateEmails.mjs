@@ -67,9 +67,35 @@ function htmlToText(text) {
     .trim();
 }
 
-/** Strip quoted parent lines; keep Satoshi's words. */
+/**
+ * Forward delimiters that mark where a third party's mail begins inside a Satoshi
+ * message. Malmi's archive files several of these under Satoshi's id because he was
+ * the one pressing "forward": the header block and everything after it belongs to the
+ * original sender, not to him.
+ */
+const FORWARD_DELIMITER =
+  /(?:^|\n)\s*(?:-{4,}\s*(?:Original|Forwarded)\s+Message\s*-{4,}|Begin forwarded message:)/i;
+
+/**
+ * Truncate at a forward delimiter. Runs before the minimum-length check so a message
+ * that is nothing but a forwarded third-party mail (Malmi 204, 232, 238) drops out of
+ * the corpus entirely instead of entering it as Satoshi's words.
+ */
+function stripForwardedTail(text) {
+  const match = FORWARD_DELIMITER.exec(String(text));
+  return match ? String(text).slice(0, match.index) : String(text);
+}
+
+/**
+ * Strip quoted parent lines and forwarded third-party mail; keep Satoshi's words.
+ *
+ * Order matters: `<wbr/>` breaks inside addresses and `&gt;`-encoded quotes are only
+ * recognisable after htmlToText has run, so the `>` filter must come after decoding —
+ * filtering first leaves `&gt;` lines that then decode into quoted text.
+ */
 function cleanText(text) {
-  const lines = String(text).split('\n');
+  const stripped = stripForwardedTail(String(text).replace(/<wbr\s*\/?>/gi, ''));
+  const lines = htmlToText(stripped).split('\n');
   const kept = [];
   for (const line of lines) {
     const trimmed = line.trim();
@@ -77,7 +103,7 @@ function cleanText(text) {
     if (/^\[Quoted text hidden\]/i.test(trimmed)) continue;
     kept.push(line);
   }
-  return htmlToText(kept.join('\n').replace(/\n{3,}/g, '\n\n').trim());
+  return kept.join('\n').replace(/\n{3,}/g, '\n\n').trim();
 }
 
 /**
@@ -168,6 +194,101 @@ function hearnSubject(html) {
   return heading ? decodeEntities(heading[1]).trim() : 'Untitled';
 }
 
+const OVERFLOW_DIV = /<div\s+style="overflow:\s*hidden[^"]*"[^>]*>/i;
+const DIV_OPEN = /^<div(?=[\s/>])/i;
+const DIV_CLOSE = /^<\/div\s*>/i;
+const BLOCKQUOTE_OPEN = /^<blockquote(?=[\s/>])/i;
+const BLOCKQUOTE_CLOSE = /^<\/blockquote\s*>/i;
+
+/**
+ * Pull the message body out of Gmail's `<div style="overflow: hidden;">` wrapper.
+ *
+ * The wrapper is not always closed: two archived messages (thread 2 and thread 3) end
+ * at `</body>` with the div still open, so the scan also stops there. Depth-tracking is
+ * what makes this reliable — the body contains its own nested divs (Gmail's quoted
+ * `<div>`s and attachment tables), and a first-match `</div>` would cut the message
+ * short.
+ */
+function extractOverflowDiv(part) {
+  const open = part.match(OVERFLOW_DIV);
+  if (!open) return '';
+  const rest = part.slice(open.index + open[0].length);
+  const bodyEnd = rest.search(/<\/body\s*>/i);
+  const scope = bodyEnd === -1 ? rest : rest.slice(0, bodyEnd);
+
+  let depth = 1;
+  for (const m of scope.matchAll(/<[^>]+>/g)) {
+    if (DIV_OPEN.test(m[0])) depth += 1;
+    else if (DIV_CLOSE.test(m[0]) && --depth === 0) return scope.slice(0, m.index);
+  }
+  return scope;
+}
+
+/**
+ * Remove every `<blockquote>…</blockquote>` block, nesting included.
+ *
+ * This is the fix for the Hearn threads: Satoshi replies inline, so his answer sits
+ * between quoted chunks. An unterminated blockquote drops the rest of the body — a
+ * half-parsed quote would otherwise be attributed to him.
+ */
+function stripBalancedTag(html, openRe, closeRe) {
+  let result = '';
+  let cursor = 0;
+  let depth = 0;
+  for (const m of html.matchAll(/<[^>]+>/g)) {
+    if (depth === 0) {
+      if (openRe.test(m[0])) {
+        result += html.slice(cursor, m.index);
+        depth = 1;
+      }
+    } else if (openRe.test(m[0])) {
+      depth += 1;
+    } else if (closeRe.test(m[0]) && --depth === 0) {
+      cursor = m.index + m[0].length;
+    }
+  }
+  if (depth === 0) result += html.slice(cursor);
+  return result;
+}
+
+const QUOTED_HIDDEN_DIV = /<div[^>]*>\s*<font[^>]*>\s*\[Quoted text hidden\]\s*<\/font>\s*<\/div>/gi;
+/**
+ * A bare attribution line carrying no sentence of its own: "Mike Hearn wrote:", an
+ * "On 13 Apr 2009 at 23:00, … wrote:" header, or a bare address. Requiring a
+ * capitalised name (or an @-address) before "wrote:" keeps a Satoshi line that merely
+ * ends in the word — "I wrote:" — in the corpus.
+ */
+const HEARN_ATTRIBUTION_LINE = new RegExp(
+  '^(?:' +
+    'On\\s[^\\n]{0,180}wrote:' +
+    '|(?:[A-Z][\\w.\'\\u2019-]*\\s+){1,3}wrote:' +
+    '|[^\\s@]+@[^\\s]+\\s+wrote:' +
+    ')$',
+);
+
+/**
+ * Convert one Gmail message body to Satoshi's words only: quoted `<blockquote>`s,
+ * `[Quoted text hidden]` placeholders, `<wbr/>` soft breaks and bare attribution lines
+ * all go. Line filtering runs after htmlToText so `&gt;`-encoded quotes are caught.
+ */
+function hearnBodyToText(body) {
+  const unquoted = stripBalancedTag(body, BLOCKQUOTE_OPEN, BLOCKQUOTE_CLOSE)
+    .replace(QUOTED_HIDDEN_DIV, '')
+    .replace(/<wbr\s*\/?>/gi, '');
+
+  return htmlToText(unquoted)
+    .split('\n')
+    .filter((line) => {
+      const trimmed = line.trim();
+      if (trimmed.startsWith('>')) return false;
+      if (/^\[Quoted text hidden\]/i.test(trimmed)) return false;
+      return !HEARN_ATTRIBUTION_LINE.test(trimmed);
+    })
+    .join('\n')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+}
+
 async function fetchHearn() {
   console.log('[private-emails] fetching Mike Hearn threads…');
   const docs = [];
@@ -191,21 +312,12 @@ async function fetchHearn() {
       const email = decodeEntities(from[2]).trim();
       if (!isSatoshiHearnSender(name, email)) continue;
       const dateM = part.match(/align\s*=\s*right[^>]*>\s*<font[^>]*>([^<]+)/i);
-      const bodyOpen = part.match(
-        /<div\s+style="overflow:\s*hidden[^"]*"[^>]*>\s*<font[^>]*>/i,
-      );
-      let body = '';
-      if (bodyOpen) {
-        const rest = part.slice(bodyOpen.index + bodyOpen[0].length);
-        const end = rest.search(/<\/font>|<\/div>|<\/body>/i);
-        body = end === -1 ? rest : rest.slice(0, end);
-      }
       const doc = toDoc({
         id: `email-private-hearn-${thread}-${i}`,
         title: subject,
         date: dateM ? dateM[1].trim() : '',
         url,
-        text: body,
+        text: hearnBodyToText(extractOverflowDiv(part)),
       });
       if (doc) docs.push(doc);
     }

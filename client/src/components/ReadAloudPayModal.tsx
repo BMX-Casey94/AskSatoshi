@@ -5,6 +5,7 @@
 
 import { useEffect, useId, useRef, type RefObject } from 'react';
 import type { TtsQuote, TtsStatus } from '../lib/tts';
+import { formatEstimatedLength, formatSats, formatUsd } from '../lib/ttsText';
 import { TTS_VOICE_DISCLOSURE, TTS_VOICE_LABEL } from '../lib/ttsVoice';
 import '../features.css';
 import { CloseIcon } from './icons';
@@ -18,26 +19,6 @@ interface Props {
 }
 
 const FOCUSABLE = 'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])';
-
-function formatSats(satoshis: number): string {
-  return satoshis.toLocaleString('en-GB');
-}
-
-function formatUsd(satoshis: number, bsvUsd: number): string {
-  const usd = (satoshis / 100_000_000) * bsvUsd;
-  if (!Number.isFinite(usd) || usd <= 0) return '';
-  const digits = usd < 0.01 ? 3 : 2;
-  return `≈ $${usd.toFixed(digits)}`;
-}
-
-function formatEstimatedLength(chars: number, secondsPerThousand: number): string {
-  const raw = (chars / 1000) * secondsPerThousand;
-  const seconds = Math.max(1, Math.round(raw));
-  if (seconds < 60) return `~${seconds}s`;
-  const minutes = Math.floor(seconds / 60);
-  const rest = seconds % 60;
-  return rest === 0 ? `~${minutes}m 0s` : `~${minutes}m ${rest}s`;
-}
 
 export function ReadAloudPayModal({ quote, status, onCancel, onConfirm, returnFocusRef }: Props) {
   const titleId = useId();

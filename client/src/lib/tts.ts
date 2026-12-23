@@ -40,6 +40,17 @@ export interface TtsQuote {
 
 export type TtsProgress = 'paying' | 'synthesising';
 
+/**
+ * A completed paid synthesis. `purchaseId` is the server's id for the purchase, which is
+ * also the last segment of `audioUrl`; it is returned explicitly so callers can key a
+ * local history entry on it without parsing the URL.
+ */
+export interface TtsSpeakResult {
+  purchaseId: string;
+  audioUrl: string;
+  durationSeconds?: number;
+}
+
 const DISABLED_REASONS = new Set<TtsDisabledReason>([
   'not-configured',
   'credit-exhausted',
@@ -346,7 +357,54 @@ function isSafeAudioUrl(url: string): boolean {
   }
 }
 
-async function submitSpeak(text: string, quote: TtsQuote, rawTx: string): Promise<{ audioUrl: string }> {
+const PURCHASE_ID_RE = /^p_[A-Za-z0-9_-]+$/;
+
+const AUDIO_URL_PREFIX = '/api/tts/audio/';
+
+/** The path portion of an audio URL, accepting a relative path or a same-origin absolute URL. */
+function audioPathname(audioUrl: string): string {
+  if (audioUrl.startsWith('/')) return audioUrl.split('?')[0] ?? '';
+  try {
+    return new URL(audioUrl, window.location.origin).pathname;
+  } catch {
+    return '';
+  }
+}
+
+/**
+ * The purchase id for a finished synthesis. The response body carries it, so that is read
+ * first and the trailing segment of `audioUrl` is the fallback for a server build that
+ * omits the field. Both are validated, because the id becomes a storage key and a path
+ * segment.
+ *
+ * If the two disagree the audio address wins: it is the address the browser will actually
+ * fetch, and it is the field the local clip history validates the id against, so a
+ * mismatched pair would mean a paid clip that cannot be saved. The disagreement is
+ * resolved silently in the visitor's favour — the audio they paid for still plays.
+ */
+function resolvePurchaseId(body: unknown, audioUrl: string): string | null {
+  const pathname = audioPathname(audioUrl);
+  const segment = pathname.startsWith(AUDIO_URL_PREFIX) ? pathname.slice(AUDIO_URL_PREFIX.length) : '';
+  const urlId = PURCHASE_ID_RE.test(segment) ? segment : null;
+
+  let bodyId: string | null = null;
+  if (body && typeof body === 'object') {
+    const candidate = (body as { purchaseId?: unknown }).purchaseId;
+    if (typeof candidate === 'string' && PURCHASE_ID_RE.test(candidate)) bodyId = candidate;
+  }
+
+  if (bodyId !== null) return urlId !== null && urlId !== bodyId ? urlId : bodyId;
+  return urlId;
+}
+
+/** A usable playing time, or `undefined` when the server did not report one. */
+function resolveDuration(body: unknown): number | undefined {
+  if (!body || typeof body !== 'object') return undefined;
+  const value = (body as { durationSeconds?: unknown }).durationSeconds;
+  return typeof value === 'number' && Number.isFinite(value) && value >= 0 ? value : undefined;
+}
+
+async function submitSpeak(text: string, quote: TtsQuote, rawTx: string): Promise<TtsSpeakResult> {
   let res: Response;
   try {
     res = await fetch('/api/tts/speak', {
@@ -384,14 +442,21 @@ async function submitSpeak(text: string, quote: TtsQuote, rawTx: string): Promis
   if (typeof audioUrl !== 'string' || !isSafeAudioUrl(audioUrl)) {
     throw new Error('Synthesis finished but the audio address was not valid.');
   }
-  return { audioUrl };
+  const purchaseId = resolvePurchaseId(body, audioUrl);
+  if (!purchaseId) {
+    throw new Error('Synthesis finished but the purchase reference was not valid.');
+  }
+  const result: TtsSpeakResult = { purchaseId, audioUrl };
+  const durationSeconds = resolveDuration(body);
+  if (durationSeconds !== undefined) result.durationSeconds = durationSeconds;
+  return result;
 }
 
 export async function payAndSpeak(
   text: string,
   quote: TtsQuote,
   onProgress?: (phase: TtsProgress) => void,
-): Promise<{ audioUrl: string }> {
+): Promise<TtsSpeakResult> {
   onProgress?.('paying');
   const rawTx = await payWithWallet(quote);
   onProgress?.('synthesising');

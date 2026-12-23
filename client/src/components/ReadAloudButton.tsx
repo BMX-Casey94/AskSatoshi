@@ -6,6 +6,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { CloseIcon, SpeakerIcon } from './icons';
 import { renderPlainText } from '../lib/markdown';
+import { sanitizeTtsText } from '../lib/ttsText';
 import {
   describeTtsError,
   getTtsStatus,
@@ -44,7 +45,9 @@ export function ReadAloudButton({ text, placement = 'actions' }: Props) {
   const busyRef = useRef(false);
   const speakerRef = useRef<HTMLButtonElement>(null);
 
-  const plain = useMemo(() => renderPlainText(text), [text]);
+  // Sanitised before counting: the quote is priced on the length of exactly this string,
+  // and the server rejects the request when it disagrees.
+  const plain = useMemo(() => sanitizeTtsText(renderPlainText(text)), [text]);
 
   useEffect(() => {
     aliveRef.current = true;

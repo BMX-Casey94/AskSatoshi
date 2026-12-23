@@ -80,6 +80,8 @@ import { directoryFetchedAt, loadBsvRadar } from './bsvRadar.js';
 import { withDirectoryEvidence } from './directoryGrounding.js';
 import { loadCuratedReference } from './curatedReference.js';
 import { assembleTts, ttsStartupLine } from './tts/index.js';
+import { loadQuoteIndex } from './quotes/index.js';
+import { createQuotesRouter } from './quotes/routes.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 // Prefer the repo-root .env (documented location); allow server/.env to override.
@@ -141,6 +143,7 @@ const news = loadCoinGeekNews();
 const directory = loadBsvRadar();
 const curated = loadCuratedReference();
 const tts = assembleTts();
+const quoteIndex = loadQuoteIndex();
 
 /**
  * When a warm-up wait last timed out. A child that cannot come up (e.g. a frozen
@@ -812,6 +815,9 @@ app.post('/api/chat', chatGuards, async (req: express.Request, res: express.Resp
 });
 
 app.use('/api/tts', tts.router);
+// Verified Satoshi-only quote search for the Voice Studio. Read-only, with its own
+// limiter so paging through quotes never spends the chat burst budget.
+app.use('/api/quotes', createQuotesRouter(quoteIndex));
 
 // ---------------------------------------------------------------------------
 // Static client (production build)

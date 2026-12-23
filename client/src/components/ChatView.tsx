@@ -11,6 +11,7 @@ import { CorpusStamp } from './CorpusStamp';
 import { MessageList } from './MessageList';
 import { SleepBanner } from './SleepBanner';
 import { ThemeToggle } from './ThemeToggle';
+import { VoiceNavButton } from './VoiceNavButton';
 import { CloseIcon, DownloadIcon, HomeIcon, MenuIcon, PlusIcon } from './icons';
 
 interface Props {
@@ -48,6 +49,8 @@ interface Props {
   depth: Depth;
   onDepthChange: (depth: Depth) => void;
   corpusUpdated?: string;
+  /** Opens the root-mounted Voice Studio dialog; absent when read-aloud is not wired. */
+  onOpenVoice?: (trigger: HTMLButtonElement) => void;
 }
 
 export function ChatView(props: Props) {
@@ -80,6 +83,7 @@ export function ChatView(props: Props) {
           <HomeIcon size={18} />
         </button>
         <div className="chat-header-actions">
+          {props.onOpenVoice && <VoiceNavButton onOpen={props.onOpenVoice} />}
           {props.messages.length > 0 && (
             <button
               type="button"

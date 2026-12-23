@@ -171,6 +171,9 @@ button:disabled {
 
 .landing-topbar-end {
   margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
 }
 
 .landing-centre {
@@ -522,7 +525,12 @@ button:disabled {
   margin-left: auto;
   display: flex;
   align-items: center;
-  gap: 2px;
+  gap: 4px;
+}
+
+/* The pill sits beside 36px round buttons; a hair of extra space keeps it from touching them. */
+.chat-header-actions .voice-nav-btn {
+  margin-right: 2px;
 }
 
 .messages {
@@ -1792,6 +1800,9 @@ button:disabled {
 
 .activity-header-end {
   margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
 }
 
 .activity-main {
@@ -2267,5 +2278,43 @@ button:disabled {
 
   .activity-toggle-btn {
     padding: 7px 12px;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * Narrow phones (320px–420px): every chat header control must stay on one row
+ * ------------------------------------------------------------------------ */
+
+@media (max-width: 420px) {
+  .chat-header {
+    padding: 10px 10px;
+    gap: 4px;
+  }
+
+  .chat-header-actions {
+    gap: 2px;
+  }
+
+  .chat-header-actions .voice-nav-btn {
+    margin-right: 0;
+  }
+
+  /* Scoped to the four page headers so the size wins regardless of where voiceStudio.css
+     lands in the bundle; a bare `.voice-nav-btn` here would only win on source order. */
+  .landing-topbar-end .voice-nav-btn,
+  .activity-header-end .voice-nav-btn,
+  .chat-header-actions .voice-nav-btn {
+    height: 32px;
+    padding: 0 10px 0 8px;
+    font-size: 0.78rem;
+    gap: 5px;
+  }
+
+  /* The pill narrows the title's share of the row, so truncate rather than wrap to a second line. */
+  .activity-title {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 }

@@ -10,10 +10,16 @@ import { Link } from '../lib/router';
 import { loadStore, saveStore } from '../lib/storage';
 import { HomeIcon } from './icons';
 import { ThemeToggle } from './ThemeToggle';
+import { VoiceNavButton } from './VoiceNavButton';
 
 const CONTACT = (import.meta.env as Record<string, string | undefined>).VITE_CONTACT_EMAIL?.trim();
 
-export function LegalPage() {
+interface Props {
+  /** Opens the root-mounted Voice Studio dialog; absent when read-aloud is not wired. */
+  onOpenVoice?: (trigger: HTMLButtonElement) => void;
+}
+
+export function LegalPage({ onOpenVoice }: Props = {}) {
   const [theme, setTheme] = useState<'light' | 'dark'>(() => loadStore().theme ?? 'light');
 
   useEffect(() => {
@@ -33,6 +39,7 @@ export function LegalPage() {
         </Link>
         <h1 className="activity-title">Terms &amp; Privacy</h1>
         <div className="activity-header-end">
+          {onOpenVoice && <VoiceNavButton onOpen={onOpenVoice} />}
           <ThemeToggle theme={theme} onToggle={() => setTheme(theme === 'light' ? 'dark' : 'light')} />
         </div>
       </header>
@@ -141,9 +148,10 @@ export function LegalPage() {
             not enter personal, confidential or sensitive information.
           </li>
           <li>
-            <strong>Read-aloud.</strong> If you buy read-aloud, the answer text is sent to Resemble
-            AI to generate the audio. Your BSV payment is a public blockchain transaction, and we
-            use WhatsOnChain to broadcast and check payments and to look up exchange rates.
+            <strong>Read-aloud.</strong> If you buy read-aloud, the text you submit (an AI answer, a
+            Satoshi Nakamoto quote, or text you enter) is sent to Resemble AI to generate the audio.
+            Your BSV payment is a public blockchain transaction, and we use WhatsOnChain to broadcast
+            and check payments and to look up exchange rates.
           </li>
         </ul>
 

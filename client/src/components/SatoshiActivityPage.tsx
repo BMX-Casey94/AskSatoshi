@@ -27,12 +27,18 @@ import type { ActivityAnalysis, KindFilter, SubjectFilter, TimeZone, YearFilter 
 import { HourlyChart, MonthlyChart } from './ActivityCharts';
 import { HomeIcon } from './icons';
 import { ThemeToggle } from './ThemeToggle';
+import { VoiceNavButton } from './VoiceNavButton';
 
 type View = 'monthly' | 'hourly';
 type ChartMode = 'bar' | 'line';
 type LoadState = 'loading' | 'ready' | 'error';
 
-export function SatoshiActivityPage() {
+interface Props {
+  /** Opens the root-mounted Voice Studio dialog; absent when read-aloud is not wired. */
+  onOpenVoice?: (trigger: HTMLButtonElement) => void;
+}
+
+export function SatoshiActivityPage({ onOpenVoice }: Props = {}) {
   const [theme, setTheme] = useState<'light' | 'dark'>(() => loadStore().theme ?? 'light');
   const [state, setState] = useState<LoadState>('loading');
   const [error, setError] = useState<string | null>(null);
@@ -156,6 +162,7 @@ export function SatoshiActivityPage() {
         </Link>
         <h1 className="activity-title">Satoshi activity</h1>
         <div className="activity-header-end">
+          {onOpenVoice && <VoiceNavButton onOpen={onOpenVoice} />}
           <ThemeToggle theme={theme} onToggle={() => setTheme(theme === 'light' ? 'dark' : 'light')} />
         </div>
       </header>

@@ -13,6 +13,7 @@ import { HistoryDrawer } from './components/HistoryDrawer';
 import { SleepBanner } from './components/SleepBanner';
 import { Suggestions } from './components/Suggestions';
 import { ThemeToggle } from './components/ThemeToggle';
+import { VoiceNavButton } from './components/VoiceNavButton';
 import { MenuIcon } from './components/icons';
 import { getStatus, sendFeedback, streamChat } from './lib/api';
 import { exportThreadMarkdown } from './lib/exportThread';
@@ -41,7 +42,12 @@ function threadTitle(firstQuestion: string): string {
   return t.length > 56 ? `${t.slice(0, 56)}…` : t;
 }
 
-export function App() {
+interface AppProps {
+  /** Opens the root-mounted Voice Studio dialog; absent when read-aloud is not wired. */
+  onOpenVoice?: (trigger: HTMLButtonElement) => void;
+}
+
+export function App({ onOpenVoice }: AppProps = {}) {
   const [store, setStore] = useState(loadStore);
   const [theme, setTheme] = useState<'light' | 'dark'>(() => loadStore().theme ?? 'light');
   const [depth, setDepth] = useState<Depth>(loadDepth);
@@ -519,6 +525,7 @@ export function App() {
               </button>
             )}
             <div className="landing-topbar-end">
+              {onOpenVoice && <VoiceNavButton onOpen={onOpenVoice} />}
               <ThemeToggle theme={theme} onToggle={() => setTheme(theme === 'light' ? 'dark' : 'light')} />
             </div>
           </div>
@@ -575,6 +582,7 @@ export function App() {
           onRemoveImage={handleRemoveImage}
           theme={theme}
           onThemeToggle={() => setTheme(theme === 'light' ? 'dark' : 'light')}
+          onOpenVoice={onOpenVoice}
           onOpenHistory={() => setDrawerOpen(true)}
           onNewChat={handleNewChat}
           onExport={handleExport}

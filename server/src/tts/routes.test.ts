@@ -235,6 +235,48 @@ describe('POST /api/tts/speak', () => {
     expect(live.synthesize).not.toHaveBeenCalled();
   });
 
+  it('rejects whitespace-only text before verifying payment', async () => {
+    const live = await startApp();
+    const rec = live.store.createQuote({ chars: 5, satoshis: 1000 });
+    const res = await fetch(`${live.url}/api/tts/speak`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ quoteId: rec.quoteId, rawTx: RAW_TX, text: '     ' }),
+    });
+    expect(res.status).toBe(400);
+    expect(await res.json()).toMatchObject({ error: { code: 'TTS_BAD_INPUT' } });
+    expect(live.verifyPayment).not.toHaveBeenCalled();
+    expect(live.synthesize).not.toHaveBeenCalled();
+  });
+
+  it('rejects text containing ASCII control characters before verifying payment', async () => {
+    const live = await startApp();
+    const rec = live.store.createQuote({ chars: 4, satoshis: 1000 });
+    const res = await fetch(`${live.url}/api/tts/speak`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ quoteId: rec.quoteId, rawTx: RAW_TX, text: 'hi\u0000!' }),
+    });
+    expect(res.status).toBe(400);
+    expect(await res.json()).toMatchObject({ error: { code: 'TTS_BAD_INPUT' } });
+    expect(live.verifyPayment).not.toHaveBeenCalled();
+    expect(live.synthesize).not.toHaveBeenCalled();
+  });
+
+  it('rejects text containing raw SSML tags before verifying payment', async () => {
+    const live = await startApp();
+    const rec = live.store.createQuote({ chars: 17, satoshis: 1000 });
+    const res = await fetch(`${live.url}/api/tts/speak`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ quoteId: rec.quoteId, rawTx: RAW_TX, text: '<speak>hi</speak>' }),
+    });
+    expect(res.status).toBe(400);
+    expect(await res.json()).toMatchObject({ error: { code: 'TTS_BAD_INPUT' } });
+    expect(live.verifyPayment).not.toHaveBeenCalled();
+    expect(live.synthesize).not.toHaveBeenCalled();
+  });
+
   it('rejects a reused payment transaction', async () => {
     const live = await startApp();
     const first = live.store.createQuote({ chars: 5, satoshis: 1000 });

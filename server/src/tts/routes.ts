@@ -12,6 +12,7 @@ import { z } from 'zod';
 import { isTtsConfigured, type TtsConfig } from './config.js';
 import type { BsvUsdQuote } from './pricing.js';
 import { TtsCreditExhaustedError } from './resemble.js';
+import { validateSpeakText } from './sanitize.js';
 import { QUOTE_TTL_MS, type Purchase, type TtsStore } from './store.js';
 import type { TtsState } from './state.js';
 
@@ -201,6 +202,11 @@ export function createTtsRouter(deps: TtsRouterDeps): Router {
     }
     if (text.length !== quote.chars) {
       jsonError(res, 400, 'TTS_BAD_INPUT', 'Text length does not match the quoted character count.');
+      return;
+    }
+    const textCheck = validateSpeakText(text);
+    if (!textCheck.ok) {
+      jsonError(res, 400, 'TTS_BAD_INPUT', 'Text is empty or contains unsupported control or markup tags.');
       return;
     }
     if (deps.state.getState().disabled || !deps.resemble || !deps.treasury) {

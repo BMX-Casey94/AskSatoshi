@@ -138,6 +138,8 @@ export function VoiceStudioModal({ open, onClose, returnFocusRef }: Props) {
   const [quoteExpired, setQuoteExpired] = useState(false);
   const [readyClip, setReadyClip] = useState<ReadyClip | null>(null);
   const [error, setError] = useState<TtsFriendlyError | null>(null);
+  /** True once the wallet has had long enough to answer, so a stuck prompt can be escaped. */
+  const [walletSlow, setWalletSlow] = useState(false);
 
   const [clips, setClips] = useState<VoiceClip[]>([]);
   const [activeClipId, setActiveClipId] = useState<string | null>(null);
@@ -149,6 +151,8 @@ export function VoiceStudioModal({ open, onClose, returnFocusRef }: Props) {
   const sessionRef = useRef(0);
   const busyRef = useRef(false);
   const lockedRef = useRef(false);
+  /** False once unmounted, so a payment that lands late does not touch a dead component. */
+  const mountedRef = useRef(true);
   /** Held in a ref so a new `onClose` identity from the parent cannot re-run the dialog effect. */
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
@@ -176,6 +180,26 @@ export function VoiceStudioModal({ open, onClose, returnFocusRef }: Props) {
       unsubscribe();
     };
   }, []);
+
+  // A late payment result must not set state on an unmounted component.
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
+
+  // The wallet prompt can be dismissed, ignored, or never appear at all. After a few seconds
+  // of silence we offer a way out rather than leaving the dialog locked forever.
+  useEffect(() => {
+    if (!open || phase !== 'paying') {
+      setWalletSlow(false);
+      return;
+    }
+    setWalletSlow(false);
+    const timer = window.setTimeout(() => setWalletSlow(true), 8_000);
+    return () => window.clearTimeout(timer);
+  }, [phase, open]);
 
   // Open/close plumbing: scroll lock, focus trap, Escape, and focus restoration. Keyed on
   // `open` alone — re-running it on every parent render would steal focus and reset the
@@ -377,6 +401,26 @@ export function VoiceStudioModal({ open, onClose, returnFocusRef }: Props) {
     setPhase('compose');
   };
 
+  /**
+   * Escape hatch for a wallet that never answers. The payment request itself cannot be
+   * aborted — a BRC-100 wallet may already have broadcast — so this only stops the dialog
+   * waiting. Bumping the session means the eventual result is ignored by the UI, and the
+   * clip is still saved to Recent by `confirmPay` if the payment does complete.
+   */
+  const cancelPaying = () => {
+    sessionRef.current += 1;
+    busyRef.current = false;
+    setQuote(null);
+    setQuoteExpired(false);
+    setWalletSlow(false);
+    setError({
+      message:
+        'Stopped waiting for your wallet. If you already approved the payment, your audio will still appear under Recent once it completes.',
+      refunded: false,
+    });
+    setPhase('compose');
+  };
+
   const confirmPay = async () => {
     if (!quote || busyRef.current || quoteExpired) return;
     busyRef.current = true;
@@ -398,8 +442,10 @@ export function VoiceStudioModal({ open, onClose, returnFocusRef }: Props) {
         chars: lockedText.length,
         durationSeconds: result.durationSeconds,
       });
+      // The visitor may have cancelled waiting for the wallet, in which case this session is
+      // stale — but they still paid, so the Recent count must update in the open dialog too.
+      if (mountedRef.current) setClips(nextClips);
       if (session !== sessionRef.current) return;
-      setClips(nextClips);
       setReadyClip({
         audioUrl: result.audioUrl,
         sourceLabel: lockedSourceLabel,
@@ -750,6 +796,15 @@ export function VoiceStudioModal({ open, onClose, returnFocusRef }: Props) {
               <span className="voice-spinner" aria-hidden="true" />
               <p className="voice-inflight-title">Check your wallet…</p>
               <p className="voice-inflight-note">{KEEP_OPEN_NOTE}</p>
+              {walletSlow && (
+                <button
+                  type="button"
+                  className="voice-secondary voice-inflight-cancel"
+                  onClick={cancelPaying}
+                >
+                  No wallet prompt? Cancel
+                </button>
+              )}
             </div>
           )}
 

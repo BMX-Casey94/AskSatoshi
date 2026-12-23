@@ -510,6 +510,17 @@
   color: var(--text-muted);
 }
 
+/* Escape hatch shown only when the wallet has stopped answering: it must not stretch, and it
+   must not read as the primary action on the stage. */
+.voice-inflight-cancel {
+  flex: 0 0 auto;
+  align-self: center;
+  min-height: 34px;
+  padding: 6px 14px;
+  font-size: 0.8rem;
+  margin-top: 6px;
+}
+
 .voice-spinner {
   width: 22px;
   height: 22px;
